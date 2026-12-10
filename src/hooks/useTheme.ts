@@ -3,64 +3,32 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   type AccentThemeId,
-  type ColorMode,
-  DEFAULT_THEME,
-  type ThemePreference,
-  applyThemeToDocument,
-  loadThemePreference,
-  saveThemePreference,
+  DEFAULT_ACCENT,
+  applyAccentToDocument,
+  loadAccentTheme,
+  saveAccentTheme,
 } from "@/lib/theme";
 
 export function useTheme() {
-  const [theme, setTheme] = useState<ThemePreference>(DEFAULT_THEME);
+  const [accent, setAccentState] = useState<AccentThemeId>(DEFAULT_ACCENT);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const stored = loadThemePreference();
-    setTheme(stored);
-    applyThemeToDocument(stored);
+    const stored = loadAccentTheme();
+    setAccentState(stored);
+    applyAccentToDocument(stored);
     setReady(true);
   }, []);
 
-  const setAccent = useCallback((accent: AccentThemeId) => {
-    setTheme((prev) => {
-      const next: ThemePreference = { ...prev, accent };
-      saveThemePreference(next);
-      applyThemeToDocument(next);
-      return next;
-    });
-  }, []);
-
-  const setMode = useCallback((mode: ColorMode) => {
-    setTheme((prev) => {
-      const next: ThemePreference = { ...prev, mode };
-      saveThemePreference(next);
-      applyThemeToDocument(next);
-      return next;
-    });
-  }, []);
-
-  const toggleMode = useCallback(() => {
-    setTheme((prev) => {
-      const next: ThemePreference = {
-        ...prev,
-        mode: prev.mode === "dark" ? "light" : "dark",
-      };
-      saveThemeToDocument(next);
-      return next;
-    });
+  const setAccent = useCallback((next: AccentThemeId) => {
+    setAccentState(next);
+    saveAccentTheme(next);
+    applyAccentToDocument(next);
   }, []);
 
   return {
-    theme,
+    accent,
     ready,
     setAccent,
-    setMode,
-    toggleMode,
   };
-}
-
-function saveThemeToDocument(next: ThemePreference) {
-  saveThemePreference(next);
-  applyThemeToDocument(next);
 }

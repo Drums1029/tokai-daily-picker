@@ -40,22 +40,33 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FF7A00",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FFFBF2" },
+    { media: "(prefers-color-scheme: dark)", color: "#13151C" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
 
 /**
- * 初期描画時のテーマフラッシュを抑えるための小さな初期化スクリプト
+ * 初期描画時のアクセントテーマフラッシュを抑える初期化スクリプト
+ * （ライト／ダークは CSS の prefers-color-scheme に自動追従）
  */
-const themeInitScript = `
+const accentInitScript = `
 (function(){
   try {
-    var raw = localStorage.getItem('tokai_picker_theme_v1');
-    if (!raw) return;
-    var parsed = JSON.parse(raw);
-    if (parsed && parsed.accent) document.documentElement.setAttribute('data-accent', parsed.accent);
-    if (parsed && parsed.mode) document.documentElement.setAttribute('data-mode', parsed.mode);
+    var valid = { colorful:1, orange:1, yellow:1, blue:1, green:1, pink:1, brown:1 };
+    var accent = localStorage.getItem('tokai_picker_accent_v2');
+    if (!accent) {
+      var legacy = localStorage.getItem('tokai_picker_theme_v1');
+      if (legacy) {
+        var parsed = JSON.parse(legacy);
+        if (parsed && parsed.accent) accent = parsed.accent;
+      }
+    }
+    if (accent && valid[accent]) {
+      document.documentElement.setAttribute('data-accent', accent);
+    }
   } catch (e) {}
 })();
 `;
@@ -69,12 +80,11 @@ export default function RootLayout({
     <html
       lang="ja"
       data-accent="colorful"
-      data-mode="light"
       suppressHydrationWarning
       className={`${zenMaruGothic.variable} ${delaGothicOne.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: accentInitScript }} />
       </head>
       <body className="min-h-screen antialiased selection:bg-[var(--accent)] selection:text-[var(--accent-fg)]">
         {children}

@@ -7,13 +7,6 @@ export type AccentThemeId =
   | "pink"
   | "brown";
 
-export type ColorMode = "light" | "dark";
-
-export interface ThemePreference {
-  accent: AccentThemeId;
-  mode: ColorMode;
-}
-
 export interface AccentThemeOption {
   id: AccentThemeId;
   label: string;
@@ -34,57 +27,59 @@ export const MEMBER_COLORS = [
 export const ACCENT_THEME_OPTIONS: AccentThemeOption[] = [
   {
     id: "colorful",
-    label: "カラフル標準",
-    shortLabel: "標準",
+    label: "6色ミックス",
+    shortLabel: "6色",
     hex: "#FF7A00",
     isMulti: true,
   },
-  { id: "orange", label: "オレンジ", shortLabel: "橙", hex: "#FF7A00" },
-  { id: "yellow", label: "イエロー", shortLabel: "黄", hex: "#F5C518" },
-  { id: "blue", label: "ブルー", shortLabel: "青", hex: "#0077FF" },
-  { id: "green", label: "グリーン", shortLabel: "緑", hex: "#16A34A" },
-  { id: "pink", label: "ピンク", shortLabel: "桃", hex: "#EC4899" },
-  { id: "brown", label: "ブラウン", shortLabel: "茶", hex: "#8B5A2B" },
+  { id: "orange", label: "オレンジ", shortLabel: "オレンジ", hex: "#FF7A00" },
+  { id: "yellow", label: "イエロー", shortLabel: "イエロー", hex: "#F5C518" },
+  { id: "blue", label: "ブルー", shortLabel: "ブルー", hex: "#0077FF" },
+  { id: "green", label: "グリーン", shortLabel: "グリーン", hex: "#16A34A" },
+  { id: "pink", label: "ピンク", shortLabel: "ピンク", hex: "#EC4899" },
+  { id: "brown", label: "ブラウン", shortLabel: "ブラウン", hex: "#8B5A2B" },
 ];
 
-export const DEFAULT_THEME: ThemePreference = {
-  accent: "colorful",
-  mode: "light",
-};
+export const DEFAULT_ACCENT: AccentThemeId = "colorful";
 
-const THEME_STORAGE_KEY = "tokai_picker_theme_v1";
+const ACCENT_STORAGE_KEY = "tokai_picker_accent_v2";
+const LEGACY_THEME_STORAGE_KEY = "tokai_picker_theme_v1";
 
 const VALID_ACCENTS = new Set<string>(ACCENT_THEME_OPTIONS.map((o) => o.id));
 
-export function loadThemePreference(): ThemePreference {
-  if (typeof window === "undefined") return DEFAULT_THEME;
+export function loadAccentTheme(): AccentThemeId {
+  if (typeof window === "undefined") return DEFAULT_ACCENT;
   try {
-    const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (!raw) return DEFAULT_THEME;
-    const parsed = JSON.parse(raw) as Partial<ThemePreference>;
-    const accent =
-      parsed.accent && VALID_ACCENTS.has(parsed.accent)
-        ? (parsed.accent as AccentThemeId)
-        : DEFAULT_THEME.accent;
-    const mode: ColorMode = parsed.mode === "dark" ? "dark" : "light";
-    return { accent, mode };
+    const direct = window.localStorage.getItem(ACCENT_STORAGE_KEY)?.trim();
+    if (direct && VALID_ACCENTS.has(direct)) {
+      return direct as AccentThemeId;
+    }
+
+    // 以前の保存形式からアクセント設定のみ引き継ぎ
+    const legacy = window.localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
+    if (legacy) {
+      const parsed = JSON.parse(legacy) as { accent?: string };
+      if (parsed?.accent && VALID_ACCENTS.has(parsed.accent)) {
+        return parsed.accent as AccentThemeId;
+      }
+    }
+    return DEFAULT_ACCENT;
   } catch {
-    return DEFAULT_THEME;
+    return DEFAULT_ACCENT;
   }
 }
 
-export function saveThemePreference(pref: ThemePreference): void {
+export function saveAccentTheme(accent: AccentThemeId): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(pref));
+    window.localStorage.setItem(ACCENT_STORAGE_KEY, accent);
+    window.localStorage.removeItem(LEGACY_THEME_STORAGE_KEY);
   } catch {
     // プライベートモード等で保存できない場合は無視
   }
 }
 
-export function applyThemeToDocument(pref: ThemePreference): void {
+export function applyAccentToDocument(accent: AccentThemeId): void {
   if (typeof document === "undefined") return;
-  const root = document.documentElement;
-  root.setAttribute("data-accent", pref.accent);
-  root.setAttribute("data-mode", pref.mode);
+  document.documentElement.setAttribute("data-accent", accent);
 }

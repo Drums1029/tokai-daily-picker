@@ -3,18 +3,17 @@
 import { CheckCircle2, Film, Heart, Info, Loader2 } from "lucide-react";
 import { useVideoPicker } from "@/hooks/useVideoPicker";
 import { useTheme } from "@/hooks/useTheme";
-import { MEMBER_COLORS } from "@/lib/theme";
+import { ACCENT_THEME_OPTIONS, MEMBER_COLORS } from "@/lib/theme";
 import { BrandLogoMark } from "@/components/BrandLogoMark";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
-import { VideoPlayer } from "@/components/VideoPlayer";
-import { DailyPickHero } from "@/components/DailyPickHero";
+import { MainPlayerHero } from "@/components/MainPlayerHero";
 import { SpecialPicks } from "@/components/SpecialPicks";
 import { FilterBar } from "@/components/FilterBar";
 import { VideoGrid } from "@/components/VideoGrid";
 import { formatPublishedDate } from "@/lib/date";
 
 export default function HomePage() {
-  const { theme, setAccent, toggleMode } = useTheme();
+  const { accent, setAccent } = useTheme();
   const {
     dataset,
     allVideos,
@@ -23,12 +22,13 @@ export default function HomePage() {
     loading,
     error,
     dateKey,
-    dailyVideo,
     remainingUnwatched,
     allWatchedFallback,
     onThisDayPicks,
     hallOfFameVideos,
     activeVideo,
+    activeSource,
+    activeSourceDetail,
     watchedIds,
     favoriteIds,
     rerollCount,
@@ -39,6 +39,7 @@ export default function HomePage() {
     toggleWatched,
     toggleFavorite,
     rerollDailyPick,
+    returnToDailyPick,
     clearWatched,
     updateFilters,
     resetFilters,
@@ -46,86 +47,54 @@ export default function HomePage() {
     pickRandomFromFiltered,
   } = useVideoPicker();
 
+  const currentAccentOption =
+    ACCENT_THEME_OPTIONS.find((opt) => opt.id === accent) ??
+    ACCENT_THEME_OPTIONS[0];
+
   return (
     <div className="min-h-screen">
-      {/* ヘッダー（最上部に6色均等のトップアクセントバー） */}
-      <header className="sticky top-0 z-30 border-b-[2.5px] border-[var(--border-ink)] bg-[var(--bg-header)] backdrop-blur-md">
-        <div
-          className="grid h-2 w-full grid-cols-6"
-          aria-hidden="true"
-        >
-          {MEMBER_COLORS.map((color) => (
-            <span
-              key={color.id}
-              style={{ backgroundColor: color.hex }}
-              className="block h-full w-full"
-            />
-          ))}
-        </div>
+      {/* ヘッダー（最上部にトップアクセントバー：6色ミックス時は6色均等、単色時はその色に統一） */}
+      <header className="sticky top-0 z-30 border-b-[2.5px] border-[var(--card-border)] bg-[var(--bg-header)] backdrop-blur-md">
+        {accent === "colorful" ? (
+          <div className="grid h-2 w-full grid-cols-6" aria-hidden="true">
+            {MEMBER_COLORS.map((color) => (
+              <span
+                key={color.id}
+                style={{ backgroundColor: color.hex }}
+                className="block h-full w-full"
+              />
+            ))}
+          </div>
+        ) : (
+          <div
+            className="h-2 w-full transition-colors duration-200"
+            style={{ backgroundColor: currentAccentOption.hex }}
+            aria-hidden="true"
+          />
+        )}
 
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
           {/* 6色ブロックオリジナルロゴ + タイトル */}
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-            <BrandLogoMark className="h-10 w-10 shrink-0 drop-shadow-[2px_2px_0_var(--shadow-ink)] sm:h-11 sm:w-11" />
+            <BrandLogoMark className="h-9 w-9 shrink-0 drop-shadow-[2px_2px_0_var(--shadow-ink)] sm:h-11 sm:w-11" />
             <div className="min-w-0">
               <h1 className="font-display truncate text-sm leading-tight text-[var(--text-main)] sm:text-lg md:text-xl">
-                東海オンエア 日替わり動画ピッカー
+                東海オンエア Daily Picker
               </h1>
               <p className="truncate text-[10px] font-bold text-[var(--text-muted)] sm:text-xs">
-                TOKAI DAILY PICKER — 毎日0時に今日の1本を自動選出
+                毎日0時に今日の1本を自動選出
               </p>
             </div>
           </div>
 
-          {/* カラーモード切替UI（カラフル標準 + 6色推しカラー + ダーク視聴モード） */}
+          {/* カラーテーマ切替UI（6色ミックス + 6色単色） */}
           <div className="shrink-0">
-            <ThemeSwitcher
-              accent={theme.accent}
-              mode={theme.mode}
-              onSelectAccent={setAccent}
-              onToggleMode={toggleMode}
-            />
+            <ThemeSwitcher accent={accent} onSelectAccent={setAccent} />
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-6 px-3 py-5 sm:space-y-8 sm:px-6 sm:py-7">
-        {/* 視聴ステータスバー（スマホ375pxでも横スクロール不要の3均等バッジ） */}
-        <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
-          <div className="pop-card-sm flex items-center justify-center gap-1.5 rounded-2xl px-2.5 py-2 text-xs font-black text-[var(--text-main)] sm:px-3.5">
-            <Film className="h-4 w-4 shrink-0 text-[#FF7A00]" />
-            <span className="truncate">
-              全 {allVideos.length.toLocaleString("ja-JP")} 本
-            </span>
-          </div>
-          <div className="pop-card-sm flex items-center justify-center gap-1.5 rounded-2xl px-2.5 py-2 text-xs font-black text-[var(--text-main)] sm:px-3.5">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#16A34A]" />
-            <span className="truncate">視聴済 {watchedIds.size}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              updateFilters({ favoritesOnly: !filters.favoritesOnly });
-              const el = document.getElementById("archive-filter-section");
-              el?.scrollIntoView({ behavior: "smooth", block: "start" });
-            }}
-            className={`pop-btn flex items-center justify-center gap-1.5 rounded-2xl px-2.5 py-2 text-xs font-black sm:px-3.5 ${
-              filters.favoritesOnly
-                ? "bg-[#EC4899] text-white"
-                : "bg-[var(--bg-surface)] text-[var(--text-main)]"
-            }`}
-          >
-            <Heart
-              className={`h-4 w-4 shrink-0 ${
-                filters.favoritesOnly
-                  ? "fill-current text-white"
-                  : "fill-[#EC4899] text-[#EC4899]"
-              }`}
-            />
-            <span className="truncate">推し {favoriteIds.size}</span>
-          </button>
-        </div>
-
+      <main className="mx-auto max-w-6xl space-y-6 px-3 py-4 sm:space-y-8 sm:px-6 sm:py-7">
         {/* サンプルデータ通知バナー */}
         {dataset?.isSampleData && (
           <div className="pop-card-sm flex items-start gap-3 rounded-2xl bg-[var(--accent-soft)] p-3.5 text-xs font-bold text-[var(--text-main)] sm:p-4 sm:text-sm">
@@ -163,59 +132,73 @@ export default function HomePage() {
           </div>
         ) : (
           <>
-            {/* メインプレイヤー & 今日の1本（ガチャ） */}
-            <div className="grid gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-8">
-                <VideoPlayer
-                  video={activeVideo}
-                  isWatched={Boolean(
-                    activeVideo && watchedIds.has(activeVideo.videoId)
-                  )}
-                  isFavorite={Boolean(
-                    activeVideo && favoriteIds.has(activeVideo.videoId)
-                  )}
-                  isDailyPick={Boolean(
-                    activeVideo &&
-                      dailyVideo &&
-                      activeVideo.videoId === dailyVideo.videoId
-                  )}
-                  onToggleWatched={toggleWatched}
-                  onToggleFavorite={toggleFavorite}
-                  onSelectTag={(tag) => {
-                    updateFilters({ tag });
-                    const el = document.getElementById("archive-filter-section");
-                    el?.scrollIntoView({ behavior: "smooth", block: "start" });
-                  }}
-                />
-              </div>
+            {/* 統合メインカード：再生中プレイヤー＆今日の1本 */}
+            <MainPlayerHero
+              video={activeVideo}
+              activeSource={activeSource}
+              activeSourceDetail={activeSourceDetail}
+              dateKey={dateKey}
+              rerollCount={rerollCount}
+              remainingUnwatched={remainingUnwatched}
+              totalCount={baseVideos.length}
+              allWatchedFallback={allWatchedFallback}
+              excludeShorts={filters.excludeShorts}
+              shortsCount={shortsCount}
+              isWatched={Boolean(
+                activeVideo && watchedIds.has(activeVideo.videoId)
+              )}
+              isFavorite={Boolean(
+                activeVideo && favoriteIds.has(activeVideo.videoId)
+              )}
+              onReroll={rerollDailyPick}
+              onReturnToDaily={returnToDailyPick}
+              onToggleWatched={toggleWatched}
+              onToggleFavorite={toggleFavorite}
+              onToggleExcludeShorts={() =>
+                updateFilters({ excludeShorts: !filters.excludeShorts })
+              }
+              onClearWatched={clearWatched}
+              onSelectTag={(tag) => {
+                updateFilters({ tag });
+                const el = document.getElementById("archive-filter-section");
+                el?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+            />
 
-              <div className="lg:col-span-4">
-                <DailyPickHero
-                  dateKey={dateKey}
-                  dailyVideo={dailyVideo}
-                  activeVideoId={activeVideo?.videoId ?? null}
-                  rerollCount={rerollCount}
-                  remainingUnwatched={remainingUnwatched}
-                  totalCount={baseVideos.length}
-                  allWatchedFallback={allWatchedFallback}
-                  excludeShorts={filters.excludeShorts}
-                  shortsCount={shortsCount}
-                  isWatched={Boolean(
-                    dailyVideo && watchedIds.has(dailyVideo.videoId)
-                  )}
-                  isFavorite={Boolean(
-                    dailyVideo && favoriteIds.has(dailyVideo.videoId)
-                  )}
-                  onPlay={selectVideo}
-                  onReroll={rerollDailyPick}
-                  onToggleWatched={toggleWatched}
-                  onToggleFavorite={toggleFavorite}
-                  onToggleExcludeShorts={() =>
-                    updateFilters({ excludeShorts: !filters.excludeShorts })
-                  }
-                  onClearWatched={clearWatched}
-                />
+            {/* 視聴ステータスサマリー */}
+            <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
+              <div className="pop-card-sm flex items-center justify-center gap-1.5 rounded-2xl px-2.5 py-2 text-xs font-black text-[var(--text-main)] sm:px-3.5">
+                <Film className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                <span className="truncate">
+                  全 {allVideos.length.toLocaleString("ja-JP")} 本
+                </span>
               </div>
+              <div className="pop-card-sm flex items-center justify-center gap-1.5 rounded-2xl px-2.5 py-2 text-xs font-black text-[var(--text-main)] sm:px-3.5">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#16A34A]" />
+                <span className="truncate">視聴済 {watchedIds.size}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  updateFilters({ favoritesOnly: !filters.favoritesOnly });
+                  const el = document.getElementById("archive-filter-section");
+                  el?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className={`pop-btn flex items-center justify-center gap-1.5 rounded-2xl px-2.5 py-2 text-xs font-black sm:px-3.5 ${
+                  filters.favoritesOnly
+                    ? "bg-[#EC4899] text-white"
+                    : "bg-[var(--bg-surface)] text-[var(--text-main)]"
+                }`}
+              >
+                <Heart
+                  className={`h-4 w-4 shrink-0 ${
+                    filters.favoritesOnly
+                      ? "fill-current text-white"
+                      : "fill-[#EC4899] text-[#EC4899]"
+                  }`}
+                />
+                <span className="truncate">推し {favoriteIds.size}</span>
+              </button>
             </div>
 
             {/* ◯年前の今日枠 & 高評価・殿堂入り枠 */}
@@ -231,7 +214,7 @@ export default function HomePage() {
             />
 
             {/* 絞り込み & アーカイブ一覧 */}
-            <div id="archive-filter-section" className="scroll-mt-24 space-y-5">
+            <div id="archive-filter-section" className="scroll-mt-24 space-y-4 sm:space-y-5">
               <FilterBar
                 filters={filters}
                 availableYears={availableYears}
@@ -261,19 +244,25 @@ export default function HomePage() {
         )}
       </main>
 
-      <footer className="mt-12 border-t-[2.5px] border-[var(--border-ink)] bg-[var(--bg-surface)] py-6 text-center text-xs font-bold text-[var(--text-muted)]">
-        <div className="mx-auto max-w-7xl space-y-2.5 px-4">
-          <div className="flex items-center justify-center gap-1.5" aria-hidden="true">
+      <footer className="mt-12 border-t-[2.5px] border-[var(--card-border)] bg-[var(--bg-surface)] py-6 text-center text-xs font-bold text-[var(--text-muted)]">
+        <div className="mx-auto max-w-6xl space-y-2.5 px-4">
+          <div
+            className="flex items-center justify-center gap-1.5"
+            aria-hidden="true"
+          >
             {MEMBER_COLORS.map((color) => (
               <span
                 key={color.id}
-                style={{ backgroundColor: color.hex }}
-                className="h-3 w-3 rounded-full border-[1.5px] border-[#1C1917]"
+                style={{
+                  backgroundColor:
+                    accent === "colorful" ? color.hex : currentAccentOption.hex,
+                }}
+                className="h-3 w-3 rounded-full border-[1.5px] border-[#1C1917] transition-colors"
               />
             ))}
           </div>
           <p>
-            視聴済み・お気に入り・カラーテーマ・当日の引き直し状態はお使いのブラウザ（localStorage）に保存されます。
+            視聴済み・お気に入り・カラーテーマ・当日の引き直し状態はお使いのブラウザ（localStorage）に保存されます。ライト／ダーク表示は端末の設定に自動追従します。
           </p>
           {dataset?.updatedAt && (
             <p className="text-[var(--text-faint)]">

@@ -14,10 +14,10 @@
 }
 
 /* =========================================================
-   基本デザインシステム変数（ライト標準：温かみのあるオフホワイト）
+   基本デザインシステム変数（ライト標準：OS設定に自動追従）
    ========================================================= */
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
 
   --mc-orange: #FF7A00;
   --mc-yellow: #F5C518;
@@ -26,7 +26,9 @@
   --mc-pink: #EC4899;
   --mc-brown: #8B5A2B;
 
+  /* ベースサーフェス（6色ミックス・ライト） */
   --bg-page: #FFFBF2;
+  --bg-page-glow: radial-gradient(ellipse at top, rgba(255, 122, 0, 0.08), transparent 55%);
   --bg-page-dot: rgba(28, 25, 23, 0.055);
   --bg-surface: #FFFFFF;
   --bg-surface-soft: #F6EFE0;
@@ -40,130 +42,341 @@
   --border-subtle: #E4DAC7;
   --shadow-ink: #1C1917;
 
-  /* デフォルトアクセント（カラフル標準） */
+  /* カード・ヒーロー枠線＆オフセット影（テーマ連動） */
+  --card-border: #1C1917;
+  --card-shadow: #1C1917;
+  --hero-border: #1C1917;
+  --hero-shadow: #FF7A00;
+
+  /* メインアクセント（6色ミックス時） */
   --accent: #FF7A00;
   --accent-hover: #E56D00;
   --accent-fg: #FFFFFF;
   --accent-soft: #FFF1E0;
-  --accent-secondary: #F5C518;
-  --accent-secondary-fg: #1C1917;
-  --accent-tertiary: #0077FF;
+  --accent-chip-bg: #FF7A00;
+  --accent-chip-fg: #FFFFFF;
+
+  /* セクション見出しカラー（6色ミックス時はセクション別にカラフル） */
+  --section-onthisday-bg: #0077FF;
+  --section-onthisday-fg: #FFFFFF;
+  --section-hall-bg: #F5C518;
+  --section-hall-fg: #1C1917;
+  --section-filter-bg: #16A34A;
+  --section-filter-fg: #FFFFFF;
+
   --gacha-bg: linear-gradient(135deg, #FF7A00 0%, #F5C518 52%, #EC4899 100%);
   --gacha-fg: #1C1917;
-}
-
-/* ダーク視聴モード（濃いチャコール） */
-:root[data-mode="dark"] {
-  color-scheme: dark;
-
-  --bg-page: #13151C;
-  --bg-page-dot: rgba(255, 255, 255, 0.045);
-  --bg-surface: #1B1E28;
-  --bg-surface-soft: #242938;
-  --bg-header: rgba(19, 21, 28, 0.94);
-
-  --text-main: #F8FAFC;
-  --text-muted: #B0B9CE;
-  --text-faint: #7E88A1;
-
-  --border-ink: #475069;
-  --border-subtle: #2B3142;
-  --shadow-ink: #07090E;
-
-  --accent-soft: rgba(255, 122, 0, 0.16);
+  --hero-top-bar: linear-gradient(90deg, #FF7A00 0% 16.66%, #F5C518 16.66% 33.33%, #0077FF 33.33% 50%, #16A34A 50% 66.66%, #EC4899 66.66% 83.33%, #8B5A2B 83.33% 100%);
 }
 
 /* =========================================================
-   推しカラーテーマ 6色オーバーライド
+   推しカラー単色テーマ（ライト）：背景・枠線・影・見出し・CTAを連動
    ========================================================= */
 :root[data-accent="orange"] {
+  --bg-page: #FFF6EC;
+  --bg-page-glow: radial-gradient(ellipse at top, rgba(255, 122, 0, 0.16), transparent 60%);
+  --bg-surface-soft: #FDEBD6;
+  --bg-header: rgba(255, 246, 236, 0.94);
+  --border-subtle: #F7D3AC;
+  --card-border: #B85200;
+  --card-shadow: #FF7A00;
+  --hero-border: #9A4200;
+  --hero-shadow: #FF7A00;
   --accent: #FF7A00;
-  --accent-hover: #E86F00;
+  --accent-hover: #E56C00;
   --accent-fg: #FFFFFF;
-  --accent-soft: #FFF0DF;
-  --accent-secondary: #FFB347;
-  --accent-secondary-fg: #1C1917;
-  --accent-tertiary: #FF7A00;
+  --accent-soft: #FFEAD2;
+  --accent-chip-bg: #FF7A00;
+  --accent-chip-fg: #FFFFFF;
+  --section-onthisday-bg: #FF7A00;
+  --section-onthisday-fg: #FFFFFF;
+  --section-hall-bg: #FF7A00;
+  --section-hall-fg: #FFFFFF;
+  --section-filter-bg: #FF7A00;
+  --section-filter-fg: #FFFFFF;
   --gacha-bg: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%);
   --gacha-fg: #FFFFFF;
-}
-:root[data-mode="dark"][data-accent="orange"] {
-  --accent-soft: rgba(255, 122, 0, 0.18);
+  --hero-top-bar: #FF7A00;
 }
 
 :root[data-accent="yellow"] {
+  --bg-page: #FEFCEB;
+  --bg-page-glow: radial-gradient(ellipse at top, rgba(245, 197, 24, 0.22), transparent 60%);
+  --bg-surface-soft: #FAF1C4;
+  --bg-header: rgba(254, 252, 235, 0.94);
+  --border-subtle: #EFE09A;
+  --card-border: #8A6A00;
+  --card-shadow: #E0B20F;
+  --hero-border: #705500;
+  --hero-shadow: #F5C518;
   --accent: #F5C518;
   --accent-hover: #E0B20F;
   --accent-fg: #1C1917;
-  --accent-soft: #FEF8D6;
-  --accent-secondary: #FF7A00;
-  --accent-secondary-fg: #FFFFFF;
-  --accent-tertiary: #D9A700;
-  --gacha-bg: linear-gradient(135deg, #F5C518 0%, #FFE066 100%);
+  --accent-soft: #FEF6C7;
+  --accent-chip-bg: #F5C518;
+  --accent-chip-fg: #1C1917;
+  --section-onthisday-bg: #F5C518;
+  --section-onthisday-fg: #1C1917;
+  --section-hall-bg: #F5C518;
+  --section-hall-fg: #1C1917;
+  --section-filter-bg: #F5C518;
+  --section-filter-fg: #1C1917;
+  --gacha-bg: linear-gradient(135deg, #F5C518 0%, #FFE055 100%);
   --gacha-fg: #1C1917;
-}
-:root[data-mode="dark"][data-accent="yellow"] {
-  --accent-soft: rgba(245, 197, 24, 0.17);
+  --hero-top-bar: #F5C518;
 }
 
 :root[data-accent="blue"] {
+  --bg-page: #EFF6FF;
+  --bg-page-glow: radial-gradient(ellipse at top, rgba(0, 119, 255, 0.15), transparent 60%);
+  --bg-surface-soft: #DCEBFF;
+  --bg-header: rgba(239, 246, 255, 0.94);
+  --border-subtle: #BDD9FF;
+  --card-border: #004DA6;
+  --card-shadow: #0077FF;
+  --hero-border: #003F8A;
+  --hero-shadow: #0077FF;
   --accent: #0077FF;
-  --accent-hover: #0066DB;
+  --accent-hover: #0062D1;
   --accent-fg: #FFFFFF;
-  --accent-soft: #E3F0FF;
-  --accent-secondary: #38BDF8;
-  --accent-secondary-fg: #1C1917;
-  --accent-tertiary: #0077FF;
-  --gacha-bg: linear-gradient(135deg, #0077FF 0%, #38A3FF 100%);
+  --accent-soft: #DCEBFF;
+  --accent-chip-bg: #0077FF;
+  --accent-chip-fg: #FFFFFF;
+  --section-onthisday-bg: #0077FF;
+  --section-onthisday-fg: #FFFFFF;
+  --section-hall-bg: #0077FF;
+  --section-hall-fg: #FFFFFF;
+  --section-filter-bg: #0077FF;
+  --section-filter-fg: #FFFFFF;
+  --gacha-bg: linear-gradient(135deg, #0077FF 0%, #3399FF 100%);
   --gacha-fg: #FFFFFF;
-}
-:root[data-mode="dark"][data-accent="blue"] {
-  --accent-soft: rgba(0, 119, 255, 0.18);
+  --hero-top-bar: #0077FF;
 }
 
 :root[data-accent="green"] {
+  --bg-page: #F0FDF4;
+  --bg-page-glow: radial-gradient(ellipse at top, rgba(22, 163, 74, 0.15), transparent 60%);
+  --bg-surface-soft: #DCF7E5;
+  --bg-header: rgba(240, 253, 244, 0.94);
+  --border-subtle: #B6ECC8;
+  --card-border: #0F6B31;
+  --card-shadow: #16A34A;
+  --hero-border: #0C5727;
+  --hero-shadow: #16A34A;
   --accent: #16A34A;
-  --accent-hover: #128A3E;
+  --accent-hover: #12853C;
   --accent-fg: #FFFFFF;
-  --accent-soft: #E2F8EB;
-  --accent-secondary: #4ADE80;
-  --accent-secondary-fg: #1C1917;
-  --accent-tertiary: #16A34A;
+  --accent-soft: #D9F7E4;
+  --accent-chip-bg: #16A34A;
+  --accent-chip-fg: #FFFFFF;
+  --section-onthisday-bg: #16A34A;
+  --section-onthisday-fg: #FFFFFF;
+  --section-hall-bg: #16A34A;
+  --section-hall-fg: #FFFFFF;
+  --section-filter-bg: #16A34A;
+  --section-filter-fg: #FFFFFF;
   --gacha-bg: linear-gradient(135deg, #16A34A 0%, #22C55E 100%);
   --gacha-fg: #FFFFFF;
-}
-:root[data-mode="dark"][data-accent="green"] {
-  --accent-soft: rgba(22, 163, 74, 0.18);
+  --hero-top-bar: #16A34A;
 }
 
 :root[data-accent="pink"] {
+  --bg-page: #FDF2F8;
+  --bg-page-glow: radial-gradient(ellipse at top, rgba(236, 72, 153, 0.15), transparent 60%);
+  --bg-surface-soft: #FCE0EE;
+  --bg-header: rgba(253, 242, 248, 0.94);
+  --border-subtle: #F7C2DE;
+  --card-border: #A61E64;
+  --card-shadow: #EC4899;
+  --hero-border: #8A1752;
+  --hero-shadow: #EC4899;
   --accent: #EC4899;
-  --accent-hover: #D63384;
+  --accent-hover: #D43382;
   --accent-fg: #FFFFFF;
-  --accent-soft: #FCE7F3;
-  --accent-secondary: #F472B6;
-  --accent-secondary-fg: #1C1917;
-  --accent-tertiary: #EC4899;
+  --accent-soft: #FCE1EF;
+  --accent-chip-bg: #EC4899;
+  --accent-chip-fg: #FFFFFF;
+  --section-onthisday-bg: #EC4899;
+  --section-onthisday-fg: #FFFFFF;
+  --section-hall-bg: #EC4899;
+  --section-hall-fg: #FFFFFF;
+  --section-filter-bg: #EC4899;
+  --section-filter-fg: #FFFFFF;
   --gacha-bg: linear-gradient(135deg, #EC4899 0%, #F472B6 100%);
   --gacha-fg: #FFFFFF;
-}
-:root[data-mode="dark"][data-accent="pink"] {
-  --accent-soft: rgba(236, 72, 153, 0.18);
+  --hero-top-bar: #EC4899;
 }
 
 :root[data-accent="brown"] {
+  --bg-page: #F8F3ED;
+  --bg-page-glow: radial-gradient(ellipse at top, rgba(139, 90, 43, 0.16), transparent 60%);
+  --bg-surface-soft: #EFE4D8;
+  --bg-header: rgba(248, 243, 237, 0.94);
+  --border-subtle: #DFCBB6;
+  --card-border: #5E3A19;
+  --card-shadow: #8B5A2B;
+  --hero-border: #4A2D12;
+  --hero-shadow: #8B5A2B;
   --accent: #8B5A2B;
-  --accent-hover: #754A21;
+  --accent-hover: #734820;
   --accent-fg: #FFFFFF;
-  --accent-soft: #F3E9DE;
-  --accent-secondary: #C68B59;
-  --accent-secondary-fg: #FFFFFF;
-  --accent-tertiary: #8B5A2B;
+  --accent-soft: #EFE3D5;
+  --accent-chip-bg: #8B5A2B;
+  --accent-chip-fg: #FFFFFF;
+  --section-onthisday-bg: #8B5A2B;
+  --section-onthisday-fg: #FFFFFF;
+  --section-hall-bg: #8B5A2B;
+  --section-hall-fg: #FFFFFF;
+  --section-filter-bg: #8B5A2B;
+  --section-filter-fg: #FFFFFF;
   --gacha-bg: linear-gradient(135deg, #8B5A2B 0%, #B07741 100%);
   --gacha-fg: #FFFFFF;
+  --hero-top-bar: #8B5A2B;
 }
-:root[data-mode="dark"][data-accent="brown"] {
-  --accent-soft: rgba(139, 90, 43, 0.24);
+
+/* =========================================================
+   ダークモード：デバイス設定 (@media prefers-color-scheme: dark) 自動追従
+   ========================================================= */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-page: #12141B;
+    --bg-page-glow: radial-gradient(ellipse at top, rgba(255, 122, 0, 0.13), transparent 55%);
+    --bg-page-dot: rgba(255, 255, 255, 0.045);
+    --bg-surface: #1A1E29;
+    --bg-surface-soft: #232939;
+    --bg-header: rgba(18, 20, 27, 0.94);
+
+    --text-main: #F8FAFC;
+    --text-muted: #B8C2D8;
+    --text-faint: #8792AC;
+
+    --border-ink: #4A556E;
+    --border-subtle: #2D3548;
+    --shadow-ink: #07090F;
+
+    --card-border: #47526B;
+    --card-shadow: #07090F;
+    --hero-border: #FF7A00;
+    --hero-shadow: rgba(255, 122, 0, 0.55);
+
+    --accent-soft: rgba(255, 122, 0, 0.2);
+  }
+
+  :root[data-accent="orange"] {
+    --bg-page: #161310;
+    --bg-page-glow: radial-gradient(ellipse at top, rgba(255, 122, 0, 0.22), transparent 62%);
+    --bg-surface: #1F1B17;
+    --bg-surface-soft: #2B241E;
+    --bg-header: rgba(22, 19, 16, 0.94);
+    --border-subtle: #443528;
+    --card-border: #CC6200;
+    --card-shadow: rgba(255, 122, 0, 0.45);
+    --hero-border: #FF7A00;
+    --hero-shadow: rgba(255, 122, 0, 0.65);
+    --accent-soft: rgba(255, 122, 0, 0.22);
+  }
+
+  :root[data-accent="yellow"] {
+    --bg-page: #16150F;
+    --bg-page-glow: radial-gradient(ellipse at top, rgba(245, 197, 24, 0.19), transparent 62%);
+    --bg-surface: #1F1D15;
+    --bg-surface-soft: #2B281C;
+    --bg-header: rgba(22, 21, 15, 0.94);
+    --border-subtle: #423D25;
+    --card-border: #C49D10;
+    --card-shadow: rgba(245, 197, 24, 0.4);
+    --hero-border: #F5C518;
+    --hero-shadow: rgba(245, 197, 24, 0.55);
+    --accent-soft: rgba(245, 197, 24, 0.2);
+  }
+
+  :root[data-accent="blue"] {
+    --bg-page: #10141C;
+    --bg-page-glow: radial-gradient(ellipse at top, rgba(0, 119, 255, 0.24), transparent 62%);
+    --bg-surface: #171E2B;
+    --bg-surface-soft: #202A3D;
+    --bg-header: rgba(16, 20, 28, 0.94);
+    --border-subtle: #2A3B59;
+    --card-border: #1C7CFF;
+    --card-shadow: rgba(0, 119, 255, 0.45);
+    --hero-border: #3395FF;
+    --hero-shadow: rgba(0, 119, 255, 0.6);
+    --accent-soft: rgba(0, 119, 255, 0.22);
+  }
+
+  :root[data-accent="green"] {
+    --bg-page: #101713;
+    --bg-page-glow: radial-gradient(ellipse at top, rgba(22, 163, 74, 0.22), transparent 62%);
+    --bg-surface: #16211B;
+    --bg-surface-soft: #1F3027;
+    --bg-header: rgba(16, 23, 19, 0.94);
+    --border-subtle: #294636;
+    --card-border: #1FA852;
+    --card-shadow: rgba(22, 163, 74, 0.42);
+    --hero-border: #22C55E;
+    --hero-shadow: rgba(22, 163, 74, 0.58);
+    --accent-soft: rgba(22, 163, 74, 0.22);
+  }
+
+  :root[data-accent="pink"] {
+    --bg-page: #181116;
+    --bg-page-glow: radial-gradient(ellipse at top, rgba(236, 72, 153, 0.22), transparent 62%);
+    --bg-surface: #231820;
+    --bg-surface-soft: #31202D;
+    --bg-header: rgba(24, 17, 22, 0.94);
+    --border-subtle: #4A2C41;
+    --card-border: #D93B8A;
+    --card-shadow: rgba(236, 72, 153, 0.42);
+    --hero-border: #EC4899;
+    --hero-shadow: rgba(236, 72, 153, 0.6);
+    --accent-soft: rgba(236, 72, 153, 0.22);
+  }
+
+  :root[data-accent="brown"] {
+    --bg-page: #171310;
+    --bg-page-glow: radial-gradient(ellipse at top, rgba(176, 119, 65, 0.24), transparent 62%);
+    --bg-surface: #221C17;
+    --bg-surface-soft: #302720;
+    --bg-header: rgba(23, 19, 16, 0.94);
+    --border-subtle: #4A3B2E;
+    --card-border: #B07741;
+    --card-shadow: rgba(176, 119, 65, 0.42);
+    --hero-border: #C88A52;
+    --hero-shadow: rgba(176, 119, 65, 0.58);
+    --accent-soft: rgba(176, 119, 65, 0.26);
+  }
+
+  /* ダークモード時の企画タグ視認性補正 */
+  .dark-tag-orange {
+    background-color: rgba(255, 122, 0, 0.22);
+    color: #FFB266;
+    border-color: rgba(255, 122, 0, 0.7);
+  }
+  .dark-tag-yellow {
+    background-color: rgba(245, 197, 24, 0.22);
+    color: #FDE047;
+    border-color: rgba(245, 197, 24, 0.7);
+  }
+  .dark-tag-blue {
+    background-color: rgba(0, 119, 255, 0.24);
+    color: #7CC0FF;
+    border-color: rgba(0, 119, 255, 0.7);
+  }
+  .dark-tag-green {
+    background-color: rgba(22, 163, 74, 0.24);
+    color: #6EE79D;
+    border-color: rgba(22, 163, 74, 0.7);
+  }
+  .dark-tag-pink {
+    background-color: rgba(236, 72, 153, 0.24);
+    color: #F9A8D4;
+    border-color: rgba(236, 72, 153, 0.7);
+  }
+  .dark-tag-brown {
+    background-color: rgba(176, 119, 65, 0.3);
+    color: #E8C097;
+    border-color: rgba(198, 139, 89, 0.75);
+  }
 }
 
 /* =========================================================
@@ -175,11 +388,14 @@ html {
 
 body {
   background-color: var(--bg-page);
-  background-image: radial-gradient(var(--bg-page-dot) 1.25px, transparent 1.25px);
-  background-size: 20px 20px;
+  background-image:
+    var(--bg-page-glow),
+    radial-gradient(var(--bg-page-dot) 1.25px, transparent 1.25px);
+  background-size: 100% 640px, 20px 20px;
+  background-repeat: no-repeat, repeat;
   color: var(--text-main);
   font-family: var(--font-sans);
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.22s ease, color 0.2s ease;
 }
 
 .font-display {
@@ -187,17 +403,27 @@ body {
   letter-spacing: 0.02em;
 }
 
-/* ネオブルータリズム寄りポップカード */
+/* 統合メインカード（テーマ連動の太枠＋オフセット影） */
+.pop-hero-card {
+  background-color: var(--bg-surface);
+  border: 2.5px solid var(--hero-border);
+  box-shadow: 5px 5px 0 var(--hero-shadow);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* セクションカード（テーマ連動） */
 .pop-card {
   background-color: var(--bg-surface);
-  border: 2.5px solid var(--border-ink);
-  box-shadow: 4px 4px 0 var(--shadow-ink);
+  border: 2.5px solid var(--card-border);
+  box-shadow: 4px 4px 0 var(--card-shadow);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .pop-card-sm {
   background-color: var(--bg-surface);
-  border: 2px solid var(--border-ink);
-  box-shadow: 3px 3px 0 var(--shadow-ink);
+  border: 2px solid var(--card-border);
+  box-shadow: 3px 3px 0 var(--card-shadow);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
 }
 
 /* 動画テロップ・ステッカー風バッジ */
@@ -223,53 +449,21 @@ body {
   box-shadow: 1px 1px 0 var(--shadow-ink);
 }
 
-/* ダークモード時の企画タグ視認性補正 */
-:root[data-mode="dark"] .dark-tag-orange {
-  background-color: rgba(255, 122, 0, 0.2);
-  color: #FFB266;
-  border-color: rgba(255, 122, 0, 0.65);
-}
-:root[data-mode="dark"] .dark-tag-yellow {
-  background-color: rgba(245, 197, 24, 0.2);
-  color: #FDE047;
-  border-color: rgba(245, 197, 24, 0.65);
-}
-:root[data-mode="dark"] .dark-tag-blue {
-  background-color: rgba(0, 119, 255, 0.22);
-  color: #7CC0FF;
-  border-color: rgba(0, 119, 255, 0.65);
-}
-:root[data-mode="dark"] .dark-tag-green {
-  background-color: rgba(22, 163, 74, 0.22);
-  color: #6EE79D;
-  border-color: rgba(22, 163, 74, 0.65);
-}
-:root[data-mode="dark"] .dark-tag-pink {
-  background-color: rgba(236, 72, 153, 0.22);
-  color: #F9A8D4;
-  border-color: rgba(236, 72, 153, 0.65);
-}
-:root[data-mode="dark"] .dark-tag-brown {
-  background-color: rgba(139, 90, 43, 0.3);
-  color: #E2B88D;
-  border-color: rgba(198, 139, 89, 0.65);
-}
-
 /* =========================================================
-   ガチャ・リロール時のバウンド演出アニメーション
+   ガチャ・リロール時の軽快バウンドアニメーション
    ========================================================= */
 @keyframes gacha-bounce {
   0% {
     transform: scale(1) rotate(0deg);
   }
-  22% {
-    transform: scale(0.96) rotate(-1.2deg);
+  25% {
+    transform: scale(0.985) rotate(-0.5deg);
   }
-  55% {
-    transform: scale(1.035) rotate(1deg);
+  58% {
+    transform: scale(1.015) rotate(0.4deg);
   }
-  80% {
-    transform: scale(0.99) rotate(-0.3deg);
+  82% {
+    transform: scale(0.996) rotate(-0.15deg);
   }
   100% {
     transform: scale(1) rotate(0deg);
@@ -292,7 +486,7 @@ body {
 }
 
 .animate-gacha-bounce {
-  animation: gacha-bounce 0.44s cubic-bezier(0.22, 1.4, 0.36, 1);
+  animation: gacha-bounce 0.4s cubic-bezier(0.22, 1.4, 0.36, 1);
 }
 
 .animate-dice-tumble {

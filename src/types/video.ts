@@ -20,6 +20,13 @@ export interface VideosDataset {
 
 export type DurationFilter = "all" | "short" | "medium" | "long";
 
+export type ActiveVideoSource =
+  | "daily"
+  | "on-this-day"
+  | "hall-of-fame"
+  | "filtered-random"
+  | "archive";
+
 export interface FilterState {
   duration: DurationFilter;
   year: string;

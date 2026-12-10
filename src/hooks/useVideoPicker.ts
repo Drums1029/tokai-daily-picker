@@ -1,7 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { FilterState, Video, VideosDataset } from "@/types/video";
+import type {
+  ActiveVideoSource,
+  FilterState,
+  Video,
+  VideosDataset,
+} from "@/types/video";
 import { getJstDateKey, getMsUntilNextJstMidnight } from "@/lib/date";
 import {
   DEFAULT_FILTERS,
@@ -27,6 +32,12 @@ import {
   saveWatchedIds,
 } from "@/lib/storage";
 
+interface SelectedVideoEntry {
+  videoId: string;
+  source: ActiveVideoSource;
+  detail?: string;
+}
+
 export function useVideoPicker() {
   const [dataset, setDataset] = useState<VideosDataset | null>(null);
   const [loading, setLoading] = useState(true);
@@ -40,7 +51,9 @@ export function useVideoPicker() {
   const [storageReady, setStorageReady] = useState(false);
 
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
-  const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
+  const [selectedVideo, setSelectedVideo] = useState<SelectedVideoEntry | null>(
+    null
+  );
 
   // 動画データ読み込み
   useEffect(() => {
@@ -117,7 +130,7 @@ export function useVideoPicker() {
         if (prev !== nextDateKey) {
           setRerollCount(0);
           saveRerollCount(nextDateKey, 0);
-          setSelectedVideoId(null);
+          setSelectedVideo(null);
           return nextDateKey;
         }
         return prev;
@@ -145,7 +158,7 @@ export function useVideoPicker() {
     [allVideos]
   );
 
-  // 「今日の1本」・リロール・特別枠に共通適用するベース動画リスト（ショート動画除外を反映）
+  // 「今日の1本」・リロール・特別枠に共通適用するベース動画リスト（Shorts除外反映）
   const baseVideos = useMemo(() => {
     if (!filters.excludeShorts) return allVideos;
     const nonShorts = allVideos.filter((v) => !isShortVideo(v));
@@ -193,15 +206,36 @@ export function useVideoPicker() {
     [allVideos, filters, watchedIds, favoriteIds]
   );
 
-  const activeVideo: Video | null = useMemo(() => {
-    if (selectedVideoId) {
-      const found = allVideos.find((v) => v.videoId === selectedVideoId);
+  const activeResolution = useMemo<{
+    video: Video | null;
+    source: ActiveVideoSource;
+    detail?: string;
+  }>(() => {
+    if (selectedVideo) {
+      const found = allVideos.find((v) => v.videoId === selectedVideo.videoId);
       if (found && (!filters.excludeShorts || !isShortVideo(found))) {
-        return found;
+        return {
+          video: found,
+          source: selectedVideo.source,
+          detail: selectedVideo.detail,
+        };
       }
     }
-    return dailyVideo ?? baseVideos[0] ?? allVideos[0] ?? null;
-  }, [selectedVideoId, allVideos, filters.excludeShorts, dailyVideo, baseVideos]);
+    return {
+      video: dailyVideo ?? baseVideos[0] ?? allVideos[0] ?? null,
+      source: "daily",
+    };
+  }, [
+    selectedVideo,
+    allVideos,
+    filters.excludeShorts,
+    dailyVideo,
+    baseVideos,
+  ]);
+
+  const activeVideo = activeResolution.video;
+  const activeSource = activeResolution.source;
+  const activeSourceDetail = activeResolution.detail;
 
   const scrollToPlayer = useCallback(() => {
     if (typeof window === "undefined") return;
@@ -212,12 +246,21 @@ export function useVideoPicker() {
   }, []);
 
   const selectVideo = useCallback(
-    (videoId: string) => {
-      setSelectedVideoId(videoId);
+    (
+      videoId: string,
+      source: ActiveVideoSource = "archive",
+      detail?: string
+    ) => {
+      setSelectedVideo({ videoId, source, detail });
       scrollToPlayer();
     },
     [scrollToPlayer]
   );
+
+  const returnToDailyPick = useCallback(() => {
+    setSelectedVideo(null);
+    scrollToPlayer();
+  }, [scrollToPlayer]);
 
   const toggleWatched = useCallback((videoId: string) => {
     setWatchedIds((prev) => {
@@ -251,8 +294,8 @@ export function useVideoPicker() {
       saveRerollCount(dateKey, next);
       return next;
     });
-    // リロールした新しい「今日の1本」をプレイヤーにも即反映
-    setSelectedVideoId(null);
+    // リロール時は統合メインカードのプレイヤーごと即座に「今日の1本」へ切替
+    setSelectedVideo(null);
   }, [dateKey]);
 
   const clearWatched = useCallback(() => {
@@ -261,19 +304,24 @@ export function useVideoPicker() {
     saveWatchedIds(empty);
   }, []);
 
-  const updateFilters = useCallback((patch: Partial<FilterState>) => {
-    if (typeof patch.excludeShorts === "boolean") {
-      saveExcludeShorts(patch.excludeShorts);
-      if (patch.excludeShorts) {
-        setSelectedVideoId((prevSelected) => {
-          if (!prevSelected) return prevSelected;
-          const current = allVideos.find((v) => v.videoId === prevSelected);
-          return current && isShortVideo(current) ? null : prevSelected;
-        });
+  const updateFilters = useCallback(
+    (patch: Partial<FilterState>) => {
+      if (typeof patch.excludeShorts === "boolean") {
+        saveExcludeShorts(patch.excludeShorts);
+        if (patch.excludeShorts) {
+          setSelectedVideo((prevSelected) => {
+            if (!prevSelected) return prevSelected;
+            const current = allVideos.find(
+              (v) => v.videoId === prevSelected.videoId
+            );
+            return current && isShortVideo(current) ? null : prevSelected;
+          });
+        }
       }
-    }
-    setFilters((prev) => ({ ...prev, ...patch }));
-  }, [allVideos]);
+      setFilters((prev) => ({ ...prev, ...patch }));
+    },
+    [allVideos]
+  );
 
   const resetFilters = useCallback(() => {
     saveExcludeShorts(DEFAULT_FILTERS.excludeShorts);
@@ -281,8 +329,7 @@ export function useVideoPicker() {
   }, []);
 
   /**
-   * 現在の絞り込み条件（尺・年代・タグ・キーワード・未視聴・お気に入り・ショート除外）に
-   * 一致する動画からランダムに1本選んで再生し、プレイヤーへスムーズスクロールする
+   * 現在の絞り込み条件に一致する動画からランダムに1本選んで再生し、プレイヤーへスムーズスクロール
    */
   const pickRandomFromFiltered = useCallback(() => {
     if (filteredVideos.length === 0) return null;
@@ -294,7 +341,7 @@ export function useVideoPicker() {
     const targetPool = pool.length > 0 ? pool : filteredVideos;
     const picked = targetPool[Math.floor(Math.random() * targetPool.length)];
     if (!picked) return null;
-    selectVideo(picked.videoId);
+    selectVideo(picked.videoId, "filtered-random");
     return picked;
   }, [filteredVideos, activeVideo, selectVideo]);
 
@@ -314,6 +361,8 @@ export function useVideoPicker() {
     onThisDayPicks,
     hallOfFameVideos,
     activeVideo,
+    activeSource,
+    activeSourceDetail,
     watchedIds,
     favoriteIds,
     rerollCount,
@@ -324,6 +373,7 @@ export function useVideoPicker() {
     toggleWatched,
     toggleFavorite,
     rerollDailyPick,
+    returnToDailyPick,
     clearWatched,
     updateFilters,
     resetFilters,

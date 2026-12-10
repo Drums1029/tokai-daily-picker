@@ -8,7 +8,7 @@ import {
   ThumbsUp,
   Trophy,
 } from "lucide-react";
-import type { OnThisDayPick, Video } from "@/types/video";
+import type { ActiveVideoSource, OnThisDayPick, Video } from "@/types/video";
 import {
   formatDuration,
   formatJapaneseCount,
@@ -21,7 +21,11 @@ interface SpecialPicksProps {
   activeVideoId: string | null;
   watchedIds: ReadonlySet<string>;
   favoriteIds: ReadonlySet<string>;
-  onSelectVideo: (videoId: string) => void;
+  onSelectVideo: (
+    videoId: string,
+    source: ActiveVideoSource,
+    detail?: string
+  ) => void;
   onToggleWatched: (videoId: string) => void;
   onToggleFavorite: (videoId: string) => void;
 }
@@ -29,7 +33,8 @@ interface SpecialPicksProps {
 interface CompactVideoRowProps {
   video: Video;
   badgeText: string;
-  badgeStyle: string;
+  badgeBg: string;
+  badgeFg: string;
   isActive: boolean;
   isWatched: boolean;
   isFavorite: boolean;
@@ -41,7 +46,8 @@ interface CompactVideoRowProps {
 function CompactVideoRow({
   video,
   badgeText,
-  badgeStyle,
+  badgeBg,
+  badgeFg,
   isActive,
   isWatched,
   isFavorite,
@@ -53,14 +59,14 @@ function CompactVideoRow({
     <div
       className={`group flex gap-3 rounded-2xl border-2 p-2.5 transition ${
         isActive
-          ? "border-[var(--accent)] bg-[var(--accent-soft)] shadow-[3px_3px_0_var(--shadow-ink)]"
-          : "border-[var(--border-subtle)] bg-[var(--bg-surface-soft)]/55 hover:border-[var(--border-ink)] hover:bg-[var(--bg-surface)]"
+          ? "border-[var(--accent)] bg-[var(--accent-soft)] shadow-[3px_3px_0_var(--card-shadow)]"
+          : "border-[var(--border-subtle)] bg-[var(--bg-surface-soft)]/55 hover:border-[var(--card-border)] hover:bg-[var(--bg-surface)]"
       }`}
     >
       <button
         type="button"
         onClick={onSelect}
-        className="relative h-20 w-32 shrink-0 overflow-hidden rounded-xl border-2 border-[var(--border-ink)] bg-black sm:h-[86px] sm:w-36"
+        className="relative aspect-video w-32 shrink-0 overflow-hidden rounded-xl border-2 border-[var(--card-border)] bg-black sm:w-36"
       >
         <img
           src={video.thumbnailUrl}
@@ -82,7 +88,8 @@ function CompactVideoRow({
         <div>
           <div className="mb-1 flex flex-wrap items-center gap-1.5">
             <span
-              className={`inline-flex items-center rounded-md border-[1.5px] border-[#1C1917] px-2 py-0.5 text-[10px] font-black shadow-[1.5px_1.5px_0_#1C1917] ${badgeStyle}`}
+              className="inline-flex items-center rounded-md border-[1.5px] border-[#1C1917] px-2 py-0.5 text-[10px] font-black shadow-[1.5px_1.5px_0_#1C1917]"
+              style={{ backgroundColor: badgeBg, color: badgeFg }}
             >
               {badgeText}
             </span>
@@ -115,7 +122,7 @@ function CompactVideoRow({
               className={`flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] transition ${
                 isWatched
                   ? "border-[#1C1917] bg-[#16A34A] text-white"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--border-ink)] hover:text-[var(--text-main)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--card-border)] hover:text-[var(--text-main)]"
               }`}
             >
               <CheckCircle2 className="h-4 w-4" />
@@ -128,7 +135,7 @@ function CompactVideoRow({
               className={`flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] transition ${
                 isFavorite
                   ? "border-[#1C1917] bg-[#EC4899] text-white"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--border-ink)] hover:text-[var(--text-main)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--card-border)] hover:text-[var(--text-main)]"
               }`}
             >
               <Heart
@@ -155,18 +162,27 @@ export function SpecialPicks({
   const hasExactOnThisDay = onThisDayPicks.some((item) => item.isExactDate);
 
   return (
-    <section className="grid gap-6 lg:grid-cols-2">
+    <section className="grid gap-5 lg:grid-cols-2 lg:gap-6">
       {/* ◯年前の今日枠 */}
       <div className="pop-card relative overflow-hidden rounded-3xl p-4 sm:p-5">
-        <div className="absolute inset-x-0 top-0 h-1.5 bg-[#0077FF]" />
+        <div
+          className="absolute inset-x-0 top-0 h-1.5"
+          style={{ backgroundColor: "var(--section-onthisday-bg)" }}
+        />
 
         <div className="mt-1 mb-4 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="pop-sticker font-display inline-flex -rotate-1 items-center gap-1.5 rounded-xl bg-[#0077FF] px-3.5 py-1 text-sm text-white sm:text-base">
+            <span
+              className="pop-sticker font-display inline-flex -rotate-1 items-center gap-1.5 rounded-xl px-3.5 py-1 text-sm sm:text-base"
+              style={{
+                backgroundColor: "var(--section-onthisday-bg)",
+                color: "var(--section-onthisday-fg)",
+              }}
+            >
               <CalendarClock className="h-4 w-4" />
               ◯年前の今日
             </span>
-            <span className="rounded-full bg-[#0077FF]/12 px-2.5 py-0.5 text-[11px] font-black text-[#0077FF]">
+            <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-black text-[var(--text-main)]">
               タイムマシン枠
             </span>
           </div>
@@ -178,25 +194,29 @@ export function SpecialPicks({
         </div>
 
         {onThisDayPicks.length > 0 ? (
-          <div className="space-y-3">
-            {onThisDayPicks.map(({ video, yearsAgo, isExactDate }) => (
-              <CompactVideoRow
-                key={video.videoId}
-                video={video}
-                badgeText={
-                  isExactDate
-                    ? `${yearsAgo}年前の今日`
-                    : `${yearsAgo}年前のこの時期`
-                }
-                badgeStyle="bg-[#0077FF] text-white"
-                isActive={activeVideoId === video.videoId}
-                isWatched={watchedIds.has(video.videoId)}
-                isFavorite={favoriteIds.has(video.videoId)}
-                onSelect={() => onSelectVideo(video.videoId)}
-                onToggleWatched={() => onToggleWatched(video.videoId)}
-                onToggleFavorite={() => onToggleFavorite(video.videoId)}
-              />
-            ))}
+          <div className="space-y-2.5">
+            {onThisDayPicks.map(({ video, yearsAgo, isExactDate }) => {
+              const label = isExactDate
+                ? `${yearsAgo}年前の今日`
+                : `${yearsAgo}年前のこの時期`;
+              return (
+                <CompactVideoRow
+                  key={video.videoId}
+                  video={video}
+                  badgeText={label}
+                  badgeBg="var(--section-onthisday-bg)"
+                  badgeFg="var(--section-onthisday-fg)"
+                  isActive={activeVideoId === video.videoId}
+                  isWatched={watchedIds.has(video.videoId)}
+                  isFavorite={favoriteIds.has(video.videoId)}
+                  onSelect={() =>
+                    onSelectVideo(video.videoId, "on-this-day", label)
+                  }
+                  onToggleWatched={() => onToggleWatched(video.videoId)}
+                  onToggleFavorite={() => onToggleFavorite(video.videoId)}
+                />
+              );
+            })}
           </div>
         ) : (
           <p className="rounded-2xl border-2 border-dashed border-[var(--border-subtle)] p-6 text-center text-xs font-bold text-[var(--text-muted)]">
@@ -207,15 +227,24 @@ export function SpecialPicks({
 
       {/* 高評価・殿堂入り枠 */}
       <div className="pop-card relative overflow-hidden rounded-3xl p-4 sm:p-5">
-        <div className="absolute inset-x-0 top-0 h-1.5 bg-[#F5C518]" />
+        <div
+          className="absolute inset-x-0 top-0 h-1.5"
+          style={{ backgroundColor: "var(--section-hall-bg)" }}
+        />
 
         <div className="mt-1 mb-4 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="pop-sticker font-display inline-flex rotate-1 items-center gap-1.5 rounded-xl bg-[#F5C518] px-3.5 py-1 text-sm text-[#1C1917] sm:text-base">
+            <span
+              className="pop-sticker font-display inline-flex rotate-1 items-center gap-1.5 rounded-xl px-3.5 py-1 text-sm sm:text-base"
+              style={{
+                backgroundColor: "var(--section-hall-bg)",
+                color: "var(--section-hall-fg)",
+              }}
+            >
               <Trophy className="h-4 w-4" />
               高評価・殿堂入り
             </span>
-            <span className="rounded-full bg-[#F5C518]/25 px-2.5 py-0.5 text-[11px] font-black text-[#8A6900] dark-tag-yellow">
+            <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-black text-[var(--text-main)]">
               神回セレクト
             </span>
           </div>
@@ -225,17 +254,18 @@ export function SpecialPicks({
         </div>
 
         {hallOfFameVideos.length > 0 ? (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {hallOfFameVideos.map((video) => (
               <CompactVideoRow
                 key={video.videoId}
                 video={video}
                 badgeText="殿堂入り"
-                badgeStyle="bg-[#F5C518] text-[#1C1917]"
+                badgeBg="var(--section-hall-bg)"
+                badgeFg="var(--section-hall-fg)"
                 isActive={activeVideoId === video.videoId}
                 isWatched={watchedIds.has(video.videoId)}
                 isFavorite={favoriteIds.has(video.videoId)}
-                onSelect={() => onSelectVideo(video.videoId)}
+                onSelect={() => onSelectVideo(video.videoId, "hall-of-fame")}
                 onToggleWatched={() => onToggleWatched(video.videoId)}
                 onToggleFavorite={() => onToggleFavorite(video.videoId)}
               />

@@ -1,0 +1,40 @@
+name: Update Videos Data
+
+on:
+  schedule:
+    # 毎日 JST 04:00 (UTC 19:00) に実行
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Fetch YouTube videos
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_UPLOAD_PLAYLIST_ID: ${{ vars.YOUTUBE_UPLOAD_PLAYLIST_ID }}
+        run: node scripts/fetch_videos.mjs
+
+      - name: Commit and push updated videos.json
+        run: |
+          if git diff --quiet public/videos.json; then
+            echo "No changes in public/videos.json"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/videos.json
+          git commit -m "chore(data): update public/videos.json"
+          git push

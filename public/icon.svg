@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="#1C1917"/>
+  <rect x="12" y="12" width="104" height="104" rx="22" fill="#FFFBF2"/>
+  <!-- 6色カラーブロック（3x2） -->
+  <rect x="20" y="22" width="26" height="38" rx="8" fill="#FF7A00" stroke="#1C1917" stroke-width="4"/>
+  <rect x="51" y="22" width="26" height="38" rx="8" fill="#F5C518" stroke="#1C1917" stroke-width="4"/>
+  <rect x="82" y="22" width="26" height="38" rx="8" fill="#0077FF" stroke="#1C1917" stroke-width="4"/>
+  <rect x="20" y="66" width="26" height="38" rx="8" fill="#16A34A" stroke="#1C1917" stroke-width="4"/>
+  <rect x="51" y="66" width="26" height="38" rx="8" fill="#EC4899" stroke="#1C1917" stroke-width="4"/>
+  <rect x="82" y="66" width="26" height="38" rx="8" fill="#8B5A2B" stroke="#1C1917" stroke-width="4"/>
+  <!-- 中央の再生ステッカー -->
+  <circle cx="64" cy="64" r="22" fill="#FFFBF2" stroke="#1C1917" stroke-width="5"/>
+  <path d="M58 53L76 64L58 75V53Z" fill="#1C1917"/>
+</svg>

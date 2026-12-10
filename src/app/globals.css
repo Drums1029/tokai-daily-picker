@@ -1,17 +1,300 @@
 @import "tailwindcss";
 
-:root {
-  color-scheme: dark;
+@theme inline {
+  --font-sans: var(--font-zen-maru), "Hiragino Maru Gothic ProN", "Yu Gothic UI", system-ui, sans-serif;
+  --font-display: var(--font-dela-gothic), var(--font-zen-maru), system-ui, sans-serif;
+
+  /* 6色メンバーカラー */
+  --color-member-orange: #FF7A00;
+  --color-member-yellow: #F5C518;
+  --color-member-blue: #0077FF;
+  --color-member-green: #16A34A;
+  --color-member-pink: #EC4899;
+  --color-member-brown: #8B5A2B;
 }
 
+/* =========================================================
+   基本デザインシステム変数（ライト標準：温かみのあるオフホワイト）
+   ========================================================= */
+:root {
+  color-scheme: light;
+
+  --mc-orange: #FF7A00;
+  --mc-yellow: #F5C518;
+  --mc-blue: #0077FF;
+  --mc-green: #16A34A;
+  --mc-pink: #EC4899;
+  --mc-brown: #8B5A2B;
+
+  --bg-page: #FFFBF2;
+  --bg-page-dot: rgba(28, 25, 23, 0.055);
+  --bg-surface: #FFFFFF;
+  --bg-surface-soft: #F6EFE0;
+  --bg-header: rgba(255, 251, 242, 0.94);
+
+  --text-main: #1C1917;
+  --text-muted: #57534E;
+  --text-faint: #78716C;
+
+  --border-ink: #1C1917;
+  --border-subtle: #E4DAC7;
+  --shadow-ink: #1C1917;
+
+  /* デフォルトアクセント（カラフル標準） */
+  --accent: #FF7A00;
+  --accent-hover: #E56D00;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #FFF1E0;
+  --accent-secondary: #F5C518;
+  --accent-secondary-fg: #1C1917;
+  --accent-tertiary: #0077FF;
+  --gacha-bg: linear-gradient(135deg, #FF7A00 0%, #F5C518 52%, #EC4899 100%);
+  --gacha-fg: #1C1917;
+}
+
+/* ダーク視聴モード（濃いチャコール） */
+:root[data-mode="dark"] {
+  color-scheme: dark;
+
+  --bg-page: #13151C;
+  --bg-page-dot: rgba(255, 255, 255, 0.045);
+  --bg-surface: #1B1E28;
+  --bg-surface-soft: #242938;
+  --bg-header: rgba(19, 21, 28, 0.94);
+
+  --text-main: #F8FAFC;
+  --text-muted: #B0B9CE;
+  --text-faint: #7E88A1;
+
+  --border-ink: #475069;
+  --border-subtle: #2B3142;
+  --shadow-ink: #07090E;
+
+  --accent-soft: rgba(255, 122, 0, 0.16);
+}
+
+/* =========================================================
+   推しカラーテーマ 6色オーバーライド
+   ========================================================= */
+:root[data-accent="orange"] {
+  --accent: #FF7A00;
+  --accent-hover: #E86F00;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #FFF0DF;
+  --accent-secondary: #FFB347;
+  --accent-secondary-fg: #1C1917;
+  --accent-tertiary: #FF7A00;
+  --gacha-bg: linear-gradient(135deg, #FF7A00 0%, #FF9F1C 100%);
+  --gacha-fg: #FFFFFF;
+}
+:root[data-mode="dark"][data-accent="orange"] {
+  --accent-soft: rgba(255, 122, 0, 0.18);
+}
+
+:root[data-accent="yellow"] {
+  --accent: #F5C518;
+  --accent-hover: #E0B20F;
+  --accent-fg: #1C1917;
+  --accent-soft: #FEF8D6;
+  --accent-secondary: #FF7A00;
+  --accent-secondary-fg: #FFFFFF;
+  --accent-tertiary: #D9A700;
+  --gacha-bg: linear-gradient(135deg, #F5C518 0%, #FFE066 100%);
+  --gacha-fg: #1C1917;
+}
+:root[data-mode="dark"][data-accent="yellow"] {
+  --accent-soft: rgba(245, 197, 24, 0.17);
+}
+
+:root[data-accent="blue"] {
+  --accent: #0077FF;
+  --accent-hover: #0066DB;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #E3F0FF;
+  --accent-secondary: #38BDF8;
+  --accent-secondary-fg: #1C1917;
+  --accent-tertiary: #0077FF;
+  --gacha-bg: linear-gradient(135deg, #0077FF 0%, #38A3FF 100%);
+  --gacha-fg: #FFFFFF;
+}
+:root[data-mode="dark"][data-accent="blue"] {
+  --accent-soft: rgba(0, 119, 255, 0.18);
+}
+
+:root[data-accent="green"] {
+  --accent: #16A34A;
+  --accent-hover: #128A3E;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #E2F8EB;
+  --accent-secondary: #4ADE80;
+  --accent-secondary-fg: #1C1917;
+  --accent-tertiary: #16A34A;
+  --gacha-bg: linear-gradient(135deg, #16A34A 0%, #22C55E 100%);
+  --gacha-fg: #FFFFFF;
+}
+:root[data-mode="dark"][data-accent="green"] {
+  --accent-soft: rgba(22, 163, 74, 0.18);
+}
+
+:root[data-accent="pink"] {
+  --accent: #EC4899;
+  --accent-hover: #D63384;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #FCE7F3;
+  --accent-secondary: #F472B6;
+  --accent-secondary-fg: #1C1917;
+  --accent-tertiary: #EC4899;
+  --gacha-bg: linear-gradient(135deg, #EC4899 0%, #F472B6 100%);
+  --gacha-fg: #FFFFFF;
+}
+:root[data-mode="dark"][data-accent="pink"] {
+  --accent-soft: rgba(236, 72, 153, 0.18);
+}
+
+:root[data-accent="brown"] {
+  --accent: #8B5A2B;
+  --accent-hover: #754A21;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #F3E9DE;
+  --accent-secondary: #C68B59;
+  --accent-secondary-fg: #FFFFFF;
+  --accent-tertiary: #8B5A2B;
+  --gacha-bg: linear-gradient(135deg, #8B5A2B 0%, #B07741 100%);
+  --gacha-fg: #FFFFFF;
+}
+:root[data-mode="dark"][data-accent="brown"] {
+  --accent-soft: rgba(139, 90, 43, 0.24);
+}
+
+/* =========================================================
+   ベーススタイル & ポップ・バラエティ調ユーティリティ
+   ========================================================= */
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: #0b0f19;
-  color: #f1f5f9;
-  font-family:
-    "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo",
-    system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-page);
+  background-image: radial-gradient(var(--bg-page-dot) 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+
+/* ネオブルータリズム寄りポップカード */
+.pop-card {
+  background-color: var(--bg-surface);
+  border: 2.5px solid var(--border-ink);
+  box-shadow: 4px 4px 0 var(--shadow-ink);
+}
+
+.pop-card-sm {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-ink);
+  box-shadow: 3px 3px 0 var(--shadow-ink);
+}
+
+/* 動画テロップ・ステッカー風バッジ */
+.pop-sticker {
+  border: 2px solid #1C1917;
+  box-shadow: 2.5px 2.5px 0 #1C1917;
+}
+
+/* 押し応えのあるポップボタン */
+.pop-btn {
+  border: 2px solid var(--border-ink);
+  box-shadow: 3px 3px 0 var(--shadow-ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.pop-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--shadow-ink);
+}
+
+.pop-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--shadow-ink);
+}
+
+/* ダークモード時の企画タグ視認性補正 */
+:root[data-mode="dark"] .dark-tag-orange {
+  background-color: rgba(255, 122, 0, 0.2);
+  color: #FFB266;
+  border-color: rgba(255, 122, 0, 0.65);
+}
+:root[data-mode="dark"] .dark-tag-yellow {
+  background-color: rgba(245, 197, 24, 0.2);
+  color: #FDE047;
+  border-color: rgba(245, 197, 24, 0.65);
+}
+:root[data-mode="dark"] .dark-tag-blue {
+  background-color: rgba(0, 119, 255, 0.22);
+  color: #7CC0FF;
+  border-color: rgba(0, 119, 255, 0.65);
+}
+:root[data-mode="dark"] .dark-tag-green {
+  background-color: rgba(22, 163, 74, 0.22);
+  color: #6EE79D;
+  border-color: rgba(22, 163, 74, 0.65);
+}
+:root[data-mode="dark"] .dark-tag-pink {
+  background-color: rgba(236, 72, 153, 0.22);
+  color: #F9A8D4;
+  border-color: rgba(236, 72, 153, 0.65);
+}
+:root[data-mode="dark"] .dark-tag-brown {
+  background-color: rgba(139, 90, 43, 0.3);
+  color: #E2B88D;
+  border-color: rgba(198, 139, 89, 0.65);
+}
+
+/* =========================================================
+   ガチャ・リロール時のバウンド演出アニメーション
+   ========================================================= */
+@keyframes gacha-bounce {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  22% {
+    transform: scale(0.96) rotate(-1.2deg);
+  }
+  55% {
+    transform: scale(1.035) rotate(1deg);
+  }
+  80% {
+    transform: scale(0.99) rotate(-0.3deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes dice-tumble {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  35% {
+    transform: rotate(-18deg) scale(1.22);
+  }
+  70% {
+    transform: rotate(360deg) scale(1.1);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+.animate-gacha-bounce {
+  animation: gacha-bounce 0.44s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+.animate-dice-tumble {
+  animation: dice-tumble 0.45s cubic-bezier(0.22, 1.2, 0.36, 1);
 }

@@ -26,6 +26,7 @@ export interface FilterState {
   query: string;
   hideWatched: boolean;
   favoritesOnly: boolean;
+  excludeShorts: boolean;
 }
 
 export interface OnThisDayPick {

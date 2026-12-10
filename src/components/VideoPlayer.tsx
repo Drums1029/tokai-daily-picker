@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Eye,
   Heart,
+  Sparkles,
   ThumbsUp,
 } from "lucide-react";
 import type { Video } from "@/types/video";
@@ -15,6 +16,7 @@ import {
   formatJapaneseCount,
   formatPublishedDate,
 } from "@/lib/date";
+import { getTagColorStyle } from "@/lib/tagColors";
 
 interface VideoPlayerProps {
   video: Video | null;
@@ -39,7 +41,7 @@ export function VideoPlayer({
     return (
       <section
         id="video-player-section"
-        className="rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center text-slate-400"
+        className="pop-card rounded-3xl p-8 text-center text-sm font-bold text-[var(--text-muted)]"
       >
         再生する動画が選択されていません。
       </section>
@@ -49,114 +51,139 @@ export function VideoPlayer({
   return (
     <section
       id="video-player-section"
-      className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/80 shadow-xl shadow-black/30"
+      className="pop-card scroll-mt-20 overflow-hidden rounded-3xl sm:scroll-mt-24"
     >
-      <div className="relative aspect-video w-full bg-black">
-        <iframe
-          key={video.videoId}
-          src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.videoId)}?rel=0`}
-          title={video.title}
-          className="h-full w-full"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-          referrerPolicy="strict-origin-when-cross-origin"
-        />
+      {/* 映像が見やすい落ち着いたシアターフレーム */}
+      <div className="bg-[#101218] p-2 sm:p-3">
+        <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black ring-1 ring-white/10">
+          <iframe
+            key={video.videoId}
+            src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.videoId)}?rel=0`}
+            title={video.title}
+            className="h-full w-full"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        </div>
       </div>
 
-      <div className="space-y-4 p-5 sm:p-6">
+      {/* 情報 & 操作バー */}
+      <div className="space-y-4 p-4 sm:p-6">
+        {/* ステータスステッカー */}
         <div className="flex flex-wrap items-center gap-2">
           {isDailyPick && (
-            <span className="inline-flex items-center rounded-full bg-amber-500/20 px-2.5 py-0.5 text-xs font-semibold text-amber-300 ring-1 ring-amber-400/30">
+            <span
+              className="pop-sticker inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-black"
+              style={{
+                backgroundColor: "var(--accent)",
+                color: "var(--accent-fg)",
+              }}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
               今日の1本を再生中
             </span>
           )}
           {isWatched && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-400/30">
+            <span className="pop-sticker inline-flex items-center gap-1 rounded-full bg-[#16A34A] px-3 py-1 text-xs font-black text-white">
               <CheckCircle2 className="h-3.5 w-3.5" />
               視聴済み
             </span>
           )}
           {isFavorite && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/20 px-2.5 py-0.5 text-xs font-semibold text-rose-300 ring-1 ring-rose-400/30">
+            <span className="pop-sticker inline-flex items-center gap-1 rounded-full bg-[#EC4899] px-3 py-1 text-xs font-black text-white">
               <Heart className="h-3.5 w-3.5 fill-current" />
               お気に入り
             </span>
           )}
         </div>
 
-        <h2 className="text-lg font-bold leading-snug text-white sm:text-xl">
+        {/* 動画タイトル */}
+        <h2 className="text-lg font-black leading-snug text-[var(--text-main)] sm:text-xl">
           {video.title}
         </h2>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-400 sm:text-sm">
+        {/* メタデータ */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-bold text-[var(--text-muted)] sm:text-sm">
           <span className="inline-flex items-center gap-1.5">
-            <Calendar className="h-4 w-4 text-slate-500" />
+            <Calendar className="h-4 w-4 text-[#0077FF]" />
             {formatPublishedDate(video.publishedAt)}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Clock className="h-4 w-4 text-slate-500" />
+            <Clock className="h-4 w-4 text-[#FF7A00]" />
             {formatDuration(video.durationSec)}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Eye className="h-4 w-4 text-slate-500" />
+            <Eye className="h-4 w-4 text-[#16A34A]" />
             {formatJapaneseCount(video.viewCount)}回再生
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <ThumbsUp className="h-4 w-4 text-slate-500" />
+            <ThumbsUp className="h-4 w-4 text-[#EC4899]" />
             {formatJapaneseCount(video.likeCount)}高評価
           </span>
         </div>
 
+        {/* 企画タグ（色分けピル型バッジ） */}
         {video.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {video.tags.map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => onSelectTag?.(tag)}
-                className="rounded-md bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:bg-amber-500/20 hover:text-amber-200"
-              >
-                #{tag}
-              </button>
-            ))}
+          <div className="flex flex-wrap gap-2">
+            {video.tags.map((tag) => {
+              const style = getTagColorStyle(tag);
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => onSelectTag?.(tag)}
+                  className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-full border-2 px-3 py-0.5 text-xs font-extrabold transition hover:-translate-y-0.5 ${style.pillClass}`}
+                >
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: style.dotColor }}
+                  />
+                  #{tag}
+                </button>
+              );
+            })}
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-2.5 border-t border-slate-800 pt-4">
+        {/* 操作バー（375pxスマホでも押しやすく崩れないレスポンシブ配置） */}
+        <div className="grid grid-cols-2 gap-2.5 border-t-2 border-dashed border-[var(--border-subtle)] pt-4 sm:flex sm:flex-wrap sm:items-center">
           <button
             type="button"
             onClick={() => onToggleWatched(video.videoId)}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+            className={`pop-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-black sm:text-sm ${
               isWatched
-                ? "bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-500/40 hover:bg-emerald-500/30"
-                : "bg-slate-800 text-slate-200 hover:bg-slate-700"
+                ? "bg-[#16A34A] text-white"
+                : "bg-[var(--bg-surface-soft)] text-[var(--text-main)]"
             }`}
           >
-            <CheckCircle2 className="h-4 w-4" />
-            {isWatched ? "視聴済みを解除" : "視聴済みにする"}
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{isWatched ? "視聴済みを解除" : "視聴済みにする"}</span>
           </button>
 
           <button
             type="button"
             onClick={() => onToggleFavorite(video.videoId)}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+            className={`pop-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-black sm:text-sm ${
               isFavorite
-                ? "bg-rose-500/20 text-rose-200 ring-1 ring-rose-500/40 hover:bg-rose-500/30"
-                : "bg-slate-800 text-slate-200 hover:bg-slate-700"
+                ? "bg-[#EC4899] text-white"
+                : "bg-[var(--bg-surface-soft)] text-[var(--text-main)]"
             }`}
           >
-            <Heart className={`h-4 w-4 ${isFavorite ? "fill-current" : ""}`} />
-            {isFavorite ? "お気に入り登録済み" : "お気に入りに追加"}
+            <Heart
+              className={`h-4 w-4 shrink-0 ${isFavorite ? "fill-current" : ""}`}
+            />
+            <span>{isFavorite ? "お気に入り済" : "お気に入り"}</span>
           </button>
 
           <a
             href={`https://www.youtube.com/watch?v=${encodeURIComponent(video.videoId)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/60 px-3.5 py-2 text-xs font-medium text-slate-300 transition hover:border-slate-500 hover:text-white"
+            className="pop-btn col-span-2 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl bg-[#FF0000] px-4 py-2 text-xs font-black text-white sm:ml-auto sm:col-span-1 sm:text-sm"
           >
-            YouTubeで開く
-            <ExternalLink className="h-3.5 w-3.5" />
+            <span>YouTubeで開く</span>
+            <ExternalLink className="h-4 w-4 shrink-0" />
           </a>
         </div>
       </div>

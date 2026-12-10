@@ -29,7 +29,7 @@ interface SpecialPicksProps {
 interface CompactVideoRowProps {
   video: Video;
   badgeText: string;
-  badgeClass: string;
+  badgeStyle: string;
   isActive: boolean;
   isWatched: boolean;
   isFavorite: boolean;
@@ -41,7 +41,7 @@ interface CompactVideoRowProps {
 function CompactVideoRow({
   video,
   badgeText,
-  badgeClass,
+  badgeStyle,
   isActive,
   isWatched,
   isFavorite,
@@ -51,84 +51,89 @@ function CompactVideoRow({
 }: CompactVideoRowProps) {
   return (
     <div
-      className={`group flex gap-3 rounded-xl border p-2.5 transition ${
+      className={`group flex gap-3 rounded-2xl border-2 p-2.5 transition ${
         isActive
-          ? "border-amber-500/60 bg-amber-500/10"
-          : "border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-900"
+          ? "border-[var(--accent)] bg-[var(--accent-soft)] shadow-[3px_3px_0_var(--shadow-ink)]"
+          : "border-[var(--border-subtle)] bg-[var(--bg-surface-soft)]/55 hover:border-[var(--border-ink)] hover:bg-[var(--bg-surface)]"
       }`}
     >
       <button
         type="button"
         onClick={onSelect}
-        className="relative h-20 w-36 shrink-0 overflow-hidden rounded-lg bg-slate-900"
+        className="relative h-20 w-32 shrink-0 overflow-hidden rounded-xl border-2 border-[var(--border-ink)] bg-black sm:h-[86px] sm:w-36"
       >
         <img
           src={video.thumbnailUrl}
           alt={video.title}
+          loading="lazy"
           className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
         />
-        <span className="absolute right-1 bottom-1 rounded bg-black/80 px-1 py-0.5 text-[10px] font-semibold text-white">
+        <span className="absolute right-1 bottom-1 rounded-md bg-black/85 px-1.5 py-0.5 text-[10px] font-black text-white">
           {formatDuration(video.durationSec)}
         </span>
         {isActive && (
-          <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-amber-300">
-            <Play className="h-5 w-5 fill-current" />
+          <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-[#F5C518]">
+            <Play className="h-6 w-6 fill-current" />
           </span>
         )}
       </button>
 
-      <div className="flex min-w-0 flex-1 flex-col justify-between">
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">
         <div>
           <div className="mb-1 flex flex-wrap items-center gap-1.5">
             <span
-              className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold ${badgeClass}`}
+              className={`inline-flex items-center rounded-md border-[1.5px] border-[#1C1917] px-2 py-0.5 text-[10px] font-black shadow-[1.5px_1.5px_0_#1C1917] ${badgeStyle}`}
             >
               {badgeText}
             </span>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] font-bold text-[var(--text-faint)]">
               {formatPublishedDate(video.publishedAt)}
             </span>
           </div>
           <button
             type="button"
             onClick={onSelect}
-            className="line-clamp-2 text-left text-xs font-semibold leading-snug text-slate-100 hover:text-amber-300 sm:text-sm"
+            className="line-clamp-2 text-left text-xs font-extrabold leading-snug text-[var(--text-main)] transition hover:text-[var(--accent)] sm:text-sm"
           >
             {video.title}
           </button>
         </div>
 
-        <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-slate-400">
-          <span className="inline-flex items-center gap-1">
-            <ThumbsUp className="h-3 w-3 text-slate-500" />
+        <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-[var(--text-muted)]">
+          <span className="inline-flex items-center gap-1 truncate">
+            <ThumbsUp className="h-3 w-3 shrink-0 text-[#EC4899]" />
             {formatJapaneseCount(video.likeCount)} /{" "}
             {formatJapaneseCount(video.viewCount)}再生
           </span>
 
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={onToggleWatched}
               title={isWatched ? "視聴済みを解除" : "視聴済みにする"}
-              className={`rounded-md p-1 transition ${
+              aria-label={isWatched ? "視聴済みを解除" : "視聴済みにする"}
+              className={`flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] transition ${
                 isWatched
-                  ? "bg-emerald-500/20 text-emerald-300"
-                  : "text-slate-500 hover:bg-slate-800 hover:text-slate-200"
+                  ? "border-[#1C1917] bg-[#16A34A] text-white"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--border-ink)] hover:text-[var(--text-main)]"
               }`}
             >
-              <CheckCircle2 className="h-3.5 w-3.5" />
+              <CheckCircle2 className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={onToggleFavorite}
               title={isFavorite ? "お気に入りを解除" : "お気に入りに追加"}
-              className={`rounded-md p-1 transition ${
+              aria-label={isFavorite ? "お気に入りを解除" : "お気に入りに追加"}
+              className={`flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] transition ${
                 isFavorite
-                  ? "bg-rose-500/20 text-rose-300"
-                  : "text-slate-500 hover:bg-slate-800 hover:text-slate-200"
+                  ? "border-[#1C1917] bg-[#EC4899] text-white"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--border-ink)] hover:text-[var(--text-main)]"
               }`}
             >
-              <Heart className={`h-3.5 w-3.5 ${isFavorite ? "fill-current" : ""}`} />
+              <Heart
+                className={`h-4 w-4 ${isFavorite ? "fill-current" : ""}`}
+              />
             </button>
           </div>
         </div>
@@ -152,25 +157,28 @@ export function SpecialPicks({
   return (
     <section className="grid gap-6 lg:grid-cols-2">
       {/* ◯年前の今日枠 */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 text-sky-300 ring-1 ring-sky-400/30">
-              <CalendarClock className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-white">◯年前の今日枠</h2>
-              <p className="text-xs text-slate-400">
-                {hasExactOnThisDay
-                  ? "同じ月日に投稿された懐かしのアーカイブ"
-                  : "同日投稿なしのため、最も日付が近い過去動画をピックアップ"}
-              </p>
-            </div>
+      <div className="pop-card relative overflow-hidden rounded-3xl p-4 sm:p-5">
+        <div className="absolute inset-x-0 top-0 h-1.5 bg-[#0077FF]" />
+
+        <div className="mt-1 mb-4 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="pop-sticker font-display inline-flex -rotate-1 items-center gap-1.5 rounded-xl bg-[#0077FF] px-3.5 py-1 text-sm text-white sm:text-base">
+              <CalendarClock className="h-4 w-4" />
+              ◯年前の今日
+            </span>
+            <span className="rounded-full bg-[#0077FF]/12 px-2.5 py-0.5 text-[11px] font-black text-[#0077FF]">
+              タイムマシン枠
+            </span>
           </div>
+          <p className="text-xs font-bold text-[var(--text-muted)]">
+            {hasExactOnThisDay
+              ? "同じ月日に投稿された懐かしのアーカイブ"
+              : "同日投稿なしのため、最も日付が近い過去動画をピックアップ"}
+          </p>
         </div>
 
         {onThisDayPicks.length > 0 ? (
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {onThisDayPicks.map(({ video, yearsAgo, isExactDate }) => (
               <CompactVideoRow
                 key={video.videoId}
@@ -180,7 +188,7 @@ export function SpecialPicks({
                     ? `${yearsAgo}年前の今日`
                     : `${yearsAgo}年前のこの時期`
                 }
-                badgeClass="bg-sky-500/20 text-sky-300 ring-1 ring-sky-400/30"
+                badgeStyle="bg-[#0077FF] text-white"
                 isActive={activeVideoId === video.videoId}
                 isWatched={watchedIds.has(video.videoId)}
                 isFavorite={favoriteIds.has(video.videoId)}
@@ -191,38 +199,39 @@ export function SpecialPicks({
             ))}
           </div>
         ) : (
-          <p className="rounded-xl border border-dashed border-slate-800 p-6 text-center text-xs text-slate-400">
+          <p className="rounded-2xl border-2 border-dashed border-[var(--border-subtle)] p-6 text-center text-xs font-bold text-[var(--text-muted)]">
             過去年の動画データが見つかりませんでした。
           </p>
         )}
       </div>
 
       {/* 高評価・殿堂入り枠 */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/30">
-              <Trophy className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-white">
-                高評価・殿堂入り枠
-              </h2>
-              <p className="text-xs text-slate-400">
-                高評価数・再生数の上位名作から日替わりセレクト
-              </p>
-            </div>
+      <div className="pop-card relative overflow-hidden rounded-3xl p-4 sm:p-5">
+        <div className="absolute inset-x-0 top-0 h-1.5 bg-[#F5C518]" />
+
+        <div className="mt-1 mb-4 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="pop-sticker font-display inline-flex rotate-1 items-center gap-1.5 rounded-xl bg-[#F5C518] px-3.5 py-1 text-sm text-[#1C1917] sm:text-base">
+              <Trophy className="h-4 w-4" />
+              高評価・殿堂入り
+            </span>
+            <span className="rounded-full bg-[#F5C518]/25 px-2.5 py-0.5 text-[11px] font-black text-[#8A6900] dark-tag-yellow">
+              神回セレクト
+            </span>
           </div>
+          <p className="text-xs font-bold text-[var(--text-muted)]">
+            高評価数・再生数の上位名作から日替わりセレクト
+          </p>
         </div>
 
         {hallOfFameVideos.length > 0 ? (
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {hallOfFameVideos.map((video) => (
               <CompactVideoRow
                 key={video.videoId}
                 video={video}
                 badgeText="殿堂入り"
-                badgeClass="bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/30"
+                badgeStyle="bg-[#F5C518] text-[#1C1917]"
                 isActive={activeVideoId === video.videoId}
                 isWatched={watchedIds.has(video.videoId)}
                 isFavorite={favoriteIds.has(video.videoId)}
@@ -233,7 +242,7 @@ export function SpecialPicks({
             ))}
           </div>
         ) : (
-          <p className="rounded-xl border border-dashed border-slate-800 p-6 text-center text-xs text-slate-400">
+          <p className="rounded-2xl border-2 border-dashed border-[var(--border-subtle)] p-6 text-center text-xs font-bold text-[var(--text-muted)]">
             殿堂入り動画が見つかりませんでした。
           </p>
         )}

@@ -1,6 +1,12 @@
 import type { DurationFilter, FilterState, Video } from "@/types/video";
 import { getJstDateParts } from "@/lib/date";
 
+export const SHORT_VIDEO_MAX_SEC = 60;
+
+export function isShortVideo(video: Pick<Video, "durationSec">): boolean {
+  return video.durationSec <= SHORT_VIDEO_MAX_SEC;
+}
+
 export const DEFAULT_FILTERS: FilterState = {
   duration: "all",
   year: "all",
@@ -8,6 +14,7 @@ export const DEFAULT_FILTERS: FilterState = {
   query: "",
   hideWatched: false,
   favoritesOnly: false,
+  excludeShorts: true,
 };
 
 export const DURATION_OPTIONS: Array<{ value: DurationFilter; label: string }> = [
@@ -17,7 +24,10 @@ export const DURATION_OPTIONS: Array<{ value: DurationFilter; label: string }> =
   { value: "long", label: "30分〜" },
 ];
 
-export function matchesDuration(durationSec: number, filter: DurationFilter): boolean {
+export function matchesDuration(
+  durationSec: number,
+  filter: DurationFilter
+): boolean {
   switch (filter) {
     case "short":
       return durationSec < 15 * 60;
@@ -46,11 +56,18 @@ export function filterVideos(
   const normalizedQuery = filters.query.trim().toLowerCase();
 
   return videos.filter((video) => {
+    if (filters.excludeShorts && isShortVideo(video)) {
+      return false;
+    }
+
     if (!matchesDuration(video.durationSec, filters.duration)) {
       return false;
     }
 
-    if (filters.year !== "all" && getVideoYearJst(video.publishedAt) !== filters.year) {
+    if (
+      filters.year !== "all" &&
+      getVideoYearJst(video.publishedAt) !== filters.year
+    ) {
       return false;
     }
 

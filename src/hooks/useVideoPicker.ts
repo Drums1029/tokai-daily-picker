@@ -8,6 +8,7 @@ import {
   extractAvailableTags,
   extractAvailableYears,
   filterVideos,
+  isShortVideo,
 } from "@/lib/filters";
 import {
   pickDailyVideo,
@@ -15,9 +16,12 @@ import {
   pickOnThisDayVideos,
 } from "@/lib/prng";
 import {
+  getOrCreateDeviceId,
+  loadExcludeShorts,
   loadFavoriteIds,
   loadRerollCount,
   loadWatchedIds,
+  saveExcludeShorts,
   saveFavoriteIds,
   saveRerollCount,
   saveWatchedIds,
@@ -29,6 +33,7 @@ export function useVideoPicker() {
   const [error, setError] = useState<string | null>(null);
 
   const [dateKey, setDateKey] = useState<string>(() => getJstDateKey());
+  const [deviceId, setDeviceId] = useState<string>("ssr-default");
   const [watchedIds, setWatchedIds] = useState<Set<string>>(() => new Set());
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(() => new Set());
   const [rerollCount, setRerollCount] = useState<number>(0);
@@ -45,7 +50,9 @@ export function useVideoPicker() {
         setLoading(true);
         const res = await fetch("/videos.json", { cache: "no-store" });
         if (!res.ok) {
-          throw new Error(`動画データの読み込みに失敗しました (HTTP ${res.status})`);
+          throw new Error(
+            `動画データの読み込みに失敗しました (HTTP ${res.status})`
+          );
         }
         const json = await res.json();
         const normalized: VideosDataset = Array.isArray(json)
@@ -56,8 +63,10 @@ export function useVideoPicker() {
               videos: json,
             }
           : {
-              updatedAt: typeof json.updatedAt === "string" ? json.updatedAt : "",
-              playlistId: typeof json.playlistId === "string" ? json.playlistId : "",
+              updatedAt:
+                typeof json.updatedAt === "string" ? json.updatedAt : "",
+              playlistId:
+                typeof json.playlistId === "string" ? json.playlistId : "",
               totalCount: Array.isArray(json.videos) ? json.videos.length : 0,
               isSampleData: Boolean(json.isSampleData),
               videos: Array.isArray(json.videos) ? json.videos : [],
@@ -70,7 +79,9 @@ export function useVideoPicker() {
       } catch (err) {
         if (active) {
           setError(
-            err instanceof Error ? err.message : "動画データの読み込みに失敗しました"
+            err instanceof Error
+              ? err.message
+              : "動画データの読み込みに失敗しました"
           );
         }
       } finally {
@@ -85,13 +96,16 @@ export function useVideoPicker() {
     };
   }, []);
 
-  // localStorage 初期復元
+  // localStorage 初期復元（端末固有ID・視聴済み・お気に入り・リロール・ショート除外）
   useEffect(() => {
     const today = getJstDateKey();
     setDateKey(today);
+    setDeviceId(getOrCreateDeviceId());
     setWatchedIds(loadWatchedIds());
     setFavoriteIds(loadFavoriteIds());
     setRerollCount(loadRerollCount(today));
+    const storedExcludeShorts = loadExcludeShorts();
+    setFilters((prev) => ({ ...prev, excludeShorts: storedExcludeShorts }));
     setStorageReady(true);
   }, []);
 
@@ -126,31 +140,52 @@ export function useVideoPicker() {
 
   const allVideos = useMemo(() => dataset?.videos ?? [], [dataset]);
 
+  const shortsCount = useMemo(
+    () => allVideos.filter((v) => isShortVideo(v)).length,
+    [allVideos]
+  );
+
+  // 「今日の1本」・リロール・特別枠に共通適用するベース動画リスト（ショート動画除外を反映）
+  const baseVideos = useMemo(() => {
+    if (!filters.excludeShorts) return allVideos;
+    const nonShorts = allVideos.filter((v) => !isShortVideo(v));
+    return nonShorts.length > 0 ? nonShorts : allVideos;
+  }, [allVideos, filters.excludeShorts]);
+
   const dailyPickResult = useMemo(
-    () => pickDailyVideo(allVideos, watchedIds, dateKey, rerollCount),
-    [allVideos, watchedIds, dateKey, rerollCount]
+    () =>
+      pickDailyVideo(baseVideos, watchedIds, dateKey, rerollCount, deviceId),
+    [baseVideos, watchedIds, dateKey, rerollCount, deviceId]
   );
 
   const dailyVideo = dailyPickResult.video;
 
   const onThisDayPicks = useMemo(
-    () => pickOnThisDayVideos(allVideos, dateKey, 3),
-    [allVideos, dateKey]
+    () => pickOnThisDayVideos(baseVideos, dateKey, deviceId, 3),
+    [baseVideos, dateKey, deviceId]
   );
 
   const hallOfFameVideos = useMemo(
-    () => pickHallOfFameVideos(allVideos, watchedIds, dateKey, 3),
-    [allVideos, watchedIds, dateKey]
+    () =>
+      pickHallOfFameVideos(
+        baseVideos,
+        watchedIds,
+        dateKey,
+        rerollCount,
+        deviceId,
+        3
+      ),
+    [baseVideos, watchedIds, dateKey, rerollCount, deviceId]
   );
 
   const availableYears = useMemo(
-    () => extractAvailableYears(allVideos),
-    [allVideos]
+    () => extractAvailableYears(baseVideos),
+    [baseVideos]
   );
 
   const availableTags = useMemo(
-    () => extractAvailableTags(allVideos),
-    [allVideos]
+    () => extractAvailableTags(baseVideos),
+    [baseVideos]
   );
 
   const filteredVideos = useMemo(
@@ -163,8 +198,24 @@ export function useVideoPicker() {
       const found = allVideos.find((v) => v.videoId === selectedVideoId);
       if (found) return found;
     }
-    return dailyVideo ?? allVideos[0] ?? null;
-  }, [selectedVideoId, allVideos, dailyVideo]);
+    return dailyVideo ?? baseVideos[0] ?? allVideos[0] ?? null;
+  }, [selectedVideoId, allVideos, dailyVideo, baseVideos]);
+
+  const scrollToPlayer = useCallback(() => {
+    if (typeof window === "undefined") return;
+    const el = document.getElementById("video-player-section");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, []);
+
+  const selectVideo = useCallback(
+    (videoId: string) => {
+      setSelectedVideoId(videoId);
+      scrollToPlayer();
+    },
+    [scrollToPlayer]
+  );
 
   const toggleWatched = useCallback((videoId: string) => {
     setWatchedIds((prev) => {
@@ -209,30 +260,45 @@ export function useVideoPicker() {
   }, []);
 
   const updateFilters = useCallback((patch: Partial<FilterState>) => {
+    if (typeof patch.excludeShorts === "boolean") {
+      saveExcludeShorts(patch.excludeShorts);
+    }
     setFilters((prev) => ({ ...prev, ...patch }));
   }, []);
 
   const resetFilters = useCallback(() => {
+    saveExcludeShorts(DEFAULT_FILTERS.excludeShorts);
     setFilters(DEFAULT_FILTERS);
   }, []);
 
-  const selectVideo = useCallback((videoId: string) => {
-    setSelectedVideoId(videoId);
-    if (typeof window !== "undefined") {
-      const el = document.getElementById("video-player-section");
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }
-  }, []);
+  /**
+   * 現在の絞り込み条件（尺・年代・タグ・キーワード・未視聴・お気に入り・ショート除外）に
+   * 一致する動画からランダムに1本選んで再生し、プレイヤーへスムーズスクロールする
+   */
+  const pickRandomFromFiltered = useCallback(() => {
+    if (filteredVideos.length === 0) return null;
+    const currentId = activeVideo?.videoId ?? null;
+    const pool =
+      filteredVideos.length > 1 && currentId
+        ? filteredVideos.filter((v) => v.videoId !== currentId)
+        : filteredVideos;
+    const targetPool = pool.length > 0 ? pool : filteredVideos;
+    const picked = targetPool[Math.floor(Math.random() * targetPool.length)];
+    if (!picked) return null;
+    selectVideo(picked.videoId);
+    return picked;
+  }, [filteredVideos, activeVideo, selectVideo]);
 
   return {
     dataset,
     allVideos,
+    baseVideos,
+    shortsCount,
     loading,
     error,
     storageReady,
     dateKey,
+    deviceId,
     dailyVideo,
     remainingUnwatched: dailyPickResult.remainingUnwatched,
     allWatchedFallback: dailyPickResult.allWatchedFallback,
@@ -253,5 +319,6 @@ export function useVideoPicker() {
     updateFilters,
     resetFilters,
     selectVideo,
+    pickRandomFromFiltered,
   };
 }

@@ -43,15 +43,21 @@ export function shuffleWithSeed<T>(items: readonly T[], seed: string): T[] {
 }
 
 /**
- * 今日の日付（JST）をシードに「今日の1本」を選出する。
- * 視聴済み動画を除外した候補から、当日のシャッフル順＋リロール回数で決定論的に選出。
+ * 「端末固有ID + JST日付 + リロール回数」をシードに「今日の1本」を選出する。
+ * 同じ端末では当日中ずっと同じ動画が表示されつつ、別端末では異なる動画が選ばれる。
+ * 視聴済み動画を除外した候補から、1周するまで重複しない決定論的順で選出する。
  */
 export function pickDailyVideo(
   allVideos: readonly Video[],
   watchedIds: ReadonlySet<string>,
   dateKey: string,
-  rerollCount: number
-): { video: Video | null; remainingUnwatched: number; allWatchedFallback: boolean } {
+  rerollCount: number,
+  deviceId: string
+): {
+  video: Video | null;
+  remainingUnwatched: number;
+  allWatchedFallback: boolean;
+} {
   if (allVideos.length === 0) {
     return { video: null, remainingUnwatched: 0, allWatchedFallback: false };
   }
@@ -61,9 +67,16 @@ export function pickDailyVideo(
   const pool = allWatchedFallback ? allVideos : unwatched;
 
   // videoId 昇順で正規化してからシャッフルし、入力順に依存しない再現性を担保
-  const normalized = [...pool].sort((a, b) => a.videoId.localeCompare(b.videoId));
-  const shuffled = shuffleWithSeed(normalized, `tokai-daily:${dateKey}`);
-  const index = Math.abs(rerollCount) % shuffled.length;
+  const normalized = [...pool].sort((a, b) =>
+    a.videoId.localeCompare(b.videoId)
+  );
+  const safeReroll = Math.max(0, Math.floor(rerollCount));
+  const cycle = Math.floor(safeReroll / normalized.length);
+  const shuffled = shuffleWithSeed(
+    normalized,
+    `tokai-daily:${deviceId}:${dateKey}:${cycle}`
+  );
+  const index = safeReroll % shuffled.length;
 
   return {
     video: shuffled[index] ?? null,
@@ -79,11 +92,13 @@ function dayOfYearApprox(month: number, day: number): number {
 
 /**
  * 「◯年前の今日枠」を選出。
- * 同月日の過去年動画を優先し、該当がない日は月日が最も近い過去年動画をフォールバック選出する。
+ * 同月日の過去年動画を優先し、複数候補がある場合は端末固有ID＋JST日付で端末ごとに日替わり選出する。
+ * 該当がない日は月日が最も近い過去年動画プールから端末ごとに日替わり選出する。
  */
 export function pickOnThisDayVideos(
   videos: readonly Video[],
   dateKey: string,
+  deviceId: string,
   limit = 3
 ): OnThisDayPick[] {
   const [todayYearStr, todayMonthStr, todayDayStr] = dateKey.split("-");
@@ -113,25 +128,48 @@ export function pickOnThisDayVideos(
   }
 
   if (exactMatches.length > 0) {
-    return exactMatches
-      .sort((a, b) => a.yearsAgo - b.yearsAgo)
-      .slice(0, limit);
+    const normalized = [...exactMatches].sort((a, b) =>
+      a.video.videoId.localeCompare(b.video.videoId)
+    );
+    const picked = shuffleWithSeed(
+      normalized,
+      `tokai-onthisday:${deviceId}:${dateKey}`
+    ).slice(0, limit);
+    return picked.sort((a, b) => a.yearsAgo - b.yearsAgo);
   }
 
-  return nearCandidates
-    .sort((a, b) => a.distance - b.distance || b.video.likeCount - a.video.likeCount)
+  if (nearCandidates.length === 0) return [];
+
+  const sortedNear = [...nearCandidates].sort(
+    (a, b) => a.distance - b.distance || b.video.likeCount - a.video.likeCount
+  );
+  const nearPool = sortedNear
+    .slice(0, Math.min(sortedNear.length, Math.max(limit * 3, 9)))
+    .sort((a, b) => a.video.videoId.localeCompare(b.video.videoId));
+
+  return shuffleWithSeed(
+    nearPool,
+    `tokai-onthisday-near:${deviceId}:${dateKey}`
+  )
     .slice(0, limit)
-    .map(({ video, yearsAgo, isExactDate }) => ({ video, yearsAgo, isExactDate }));
+    .sort((a, b) => a.distance - b.distance || a.yearsAgo - b.yearsAgo)
+    .map(({ video, yearsAgo, isExactDate }) => ({
+      video,
+      yearsAgo,
+      isExactDate,
+    }));
 }
 
 /**
  * 「高評価・殿堂入り枠」を選出。
- * 高評価数・再生数の総合スコア上位プールから日付シードで日替わりピックアップする。
+ * 高評価数・再生数の総合スコア上位プールから「端末固有ID + JST日付 + リロール回数」で選出する。
  */
 export function pickHallOfFameVideos(
   videos: readonly Video[],
   watchedIds: ReadonlySet<string>,
   dateKey: string,
+  rerollCount: number,
+  deviceId: string,
   limit = 3
 ): Video[] {
   if (videos.length === 0) return [];
@@ -144,11 +182,17 @@ export function pickHallOfFameVideos(
 
   const poolSize = Math.min(
     ranked.length,
-    Math.max(limit * 2, Math.ceil(ranked.length * 0.4))
+    Math.max(limit * 3, Math.ceil(ranked.length * 0.25))
   );
   const hallPool = ranked.slice(0, poolSize);
   const unwatchedPool = hallPool.filter((v) => !watchedIds.has(v.videoId));
-  const targetPool = unwatchedPool.length >= limit ? unwatchedPool : hallPool;
+  const targetPool = (
+    unwatchedPool.length >= limit ? unwatchedPool : hallPool
+  ).sort((a, b) => a.videoId.localeCompare(b.videoId));
 
-  return shuffleWithSeed(targetPool, `tokai-hall:${dateKey}`).slice(0, limit);
+  const safeReroll = Math.max(0, Math.floor(rerollCount));
+  return shuffleWithSeed(
+    targetPool,
+    `tokai-hall:${deviceId}:${dateKey}:${safeReroll}`
+  ).slice(0, limit);
 }

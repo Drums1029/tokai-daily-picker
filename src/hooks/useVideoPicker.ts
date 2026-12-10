@@ -196,10 +196,12 @@ export function useVideoPicker() {
   const activeVideo: Video | null = useMemo(() => {
     if (selectedVideoId) {
       const found = allVideos.find((v) => v.videoId === selectedVideoId);
-      if (found) return found;
+      if (found && (!filters.excludeShorts || !isShortVideo(found))) {
+        return found;
+      }
     }
     return dailyVideo ?? baseVideos[0] ?? allVideos[0] ?? null;
-  }, [selectedVideoId, allVideos, dailyVideo, baseVideos]);
+  }, [selectedVideoId, allVideos, filters.excludeShorts, dailyVideo, baseVideos]);
 
   const scrollToPlayer = useCallback(() => {
     if (typeof window === "undefined") return;
@@ -262,9 +264,16 @@ export function useVideoPicker() {
   const updateFilters = useCallback((patch: Partial<FilterState>) => {
     if (typeof patch.excludeShorts === "boolean") {
       saveExcludeShorts(patch.excludeShorts);
+      if (patch.excludeShorts) {
+        setSelectedVideoId((prevSelected) => {
+          if (!prevSelected) return prevSelected;
+          const current = allVideos.find((v) => v.videoId === prevSelected);
+          return current && isShortVideo(current) ? null : prevSelected;
+        });
+      }
     }
     setFilters((prev) => ({ ...prev, ...patch }));
-  }, []);
+  }, [allVideos]);
 
   const resetFilters = useCallback(() => {
     saveExcludeShorts(DEFAULT_FILTERS.excludeShorts);

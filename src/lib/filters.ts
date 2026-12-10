@@ -1,10 +1,32 @@
 import type { DurationFilter, FilterState, Video } from "@/types/video";
 import { getJstDateParts } from "@/lib/date";
 
-export const SHORT_VIDEO_MAX_SEC = 60;
+export const SHORT_VIDEO_FALLBACK_MAX_SEC = 65;
 
-export function isShortVideo(video: Pick<Video, "durationSec">): boolean {
-  return video.durationSec <= SHORT_VIDEO_MAX_SEC;
+const SHORT_TITLE_PATTERN = /[#＃](?:shorts|ショート)/i;
+
+/**
+ * Shorts動画かどうかを判定する。
+ * 1. video.isShort === true
+ * 2. タイトルに #shorts または #ショート（大文字小文字不問）を含む
+ * 3. video.isShort が未設定（undefined）かつ durationSec <= 65
+ */
+export function isShortVideo(
+  video: Pick<Video, "durationSec" | "title" | "isShort">
+): boolean {
+  if (video.isShort === true) {
+    return true;
+  }
+  if (SHORT_TITLE_PATTERN.test(video.title)) {
+    return true;
+  }
+  if (
+    video.isShort === undefined &&
+    video.durationSec <= SHORT_VIDEO_FALLBACK_MAX_SEC
+  ) {
+    return true;
+  }
+  return false;
 }
 
 export const DEFAULT_FILTERS: FilterState = {

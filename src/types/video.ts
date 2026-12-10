@@ -5,6 +5,7 @@ export interface Video {
   viewCount: number;
   likeCount: number;
   durationSec: number;
+  isShort?: boolean;
   thumbnailUrl: string;
   tags: string[];
 }

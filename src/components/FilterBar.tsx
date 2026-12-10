@@ -192,7 +192,7 @@ export function FilterBar({
           }`}
         >
           <Scissors className="h-4 w-4 shrink-0" />
-          ショート動画を除外（60秒以下・{shortsCount.toLocaleString("ja-JP")}件）
+          ショート動画を除外（Shorts・{shortsCount.toLocaleString("ja-JP")}件）
         </button>
 
         <button
